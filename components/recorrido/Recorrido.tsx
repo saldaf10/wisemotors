@@ -290,6 +290,7 @@ export function recorridoAlIngresar(user: { recorridoSiempre?: boolean } | null 
   if (!user?.recorridoSiempre) return false;
   try {
     localStorage.removeItem('wm_encuesta');
+    localStorage.removeItem('wm_tiempo');
   } catch {}
   iniciarRecorrido(true);
   return true;

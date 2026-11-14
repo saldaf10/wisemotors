@@ -343,8 +343,10 @@ cobertura, migración, seeds, motor de cohortes.
   Cuentas de prueba: `User.recorridoSiempre = true` (a mano en la base) → cada vez que inician
   sesión arranca el recorrido desde el paso 1 y la encuesta vuelve a quedar pendiente
   (`recorridoAlIngresar`). Hoy: "Miguel Olarte Prueba".
-- Encuesta al terminar el recorrido (14-nov-2026, `components/recorrido/Encuesta.tsx`): sale al
-  tocar "Terminar" (no al saltarlo), 4 pantallas: búsqueda IA 1-10 + comentario; información y
+- Encuesta (14-nov-2026, `components/recorrido/Encuesta.tsx`): sale al tocar "Terminar" en el
+  recorrido O a los 2 minutos de uso (`wm_tiempo` en localStorage: solo con cuenta y con la pestaña
+  a la vista, sumando páginas; si el recorrido está activo espera a que termine; el texto de
+  entrada cambia según el motivo). 4 pantallas: búsqueda IA 1-10 + comentario; información y
   organización (Muy mala…Excelente) + comentario; comparación + facilidad de los me gusta (si es
   difícil, "¿por qué?" obligatorio); rendimiento 1-10, diseño y funcionamiento 1-10, comentarios.
   `POST /api/encuesta` (exige cuenta, una por cuenta: upsert) → tabla `encuestas_recorrido`.

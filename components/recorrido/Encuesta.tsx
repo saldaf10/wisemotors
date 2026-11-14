@@ -4,7 +4,9 @@
 // Encuesta al terminar el recorrido guiado (nov-2026).
 //
 // Sale cuando la persona toca "Terminar" en el último paso (Recorrido.tsx
-// llama a pedirEncuesta). Cuatro pantallas cortas: búsqueda con IA, la
+// llama a pedirEncuesta) o cuando lleva 2 minutos usando el sitio (solo cuenta
+// el tiempo con la pestaña a la vista, sumando páginas; si a los 2 minutos está
+// en pleno recorrido, espera a que lo termine). Cuatro pantallas cortas: búsqueda con IA, la
 // información y su orden, comparar y los me gusta, y lo general. Las notas
 // son obligatorias; los comentarios, opcionales (salvo el "¿por qué?" cuando
 // los me gusta fueron difíciles). Se guarda en /api/encuesta, una por cuenta.
@@ -13,16 +15,23 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Check, Loader2, X } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
 
 const CLAVE = 'wm_encuesta'; // 'pendiente' | 'hecha' | 'saltada'
+const CLAVE_MOTIVO = 'wm_encuesta_motivo'; // 'recorrido' | 'tiempo'
+/** Segundos de uso (con la pestaña a la vista) que lleva la persona en el sitio. */
+export const CLAVE_TIEMPO = 'wm_tiempo';
 const EVENTO = 'wm-encuesta';
+const A_LOS_S = 120;
+const CADA_S = 5;
 
-/** Pide la encuesta (al terminar el recorrido). Si ya la respondió o la saltó, no hace nada. */
-export function pedirEncuesta() {
+/** Pide la encuesta (al terminar el recorrido o a los 2 minutos). Si ya la respondió o la saltó, no hace nada. */
+export function pedirEncuesta(motivo: 'recorrido' | 'tiempo' = 'recorrido') {
   try {
     const estado = localStorage.getItem(CLAVE);
-    if (estado === 'hecha' || estado === 'saltada') return;
+    if (estado === 'hecha' || estado === 'saltada' || estado === 'pendiente') return;
     localStorage.setItem(CLAVE, 'pendiente');
+    localStorage.setItem(CLAVE_MOTIVO, motivo);
     window.dispatchEvent(new Event(EVENTO));
   } catch {}
 }
@@ -144,9 +153,15 @@ export function Encuesta() {
   const [error, setError] = useState('');
   const [gracias, setGracias] = useState(false);
 
+  const [motivo, setMotivo] = useState<'recorrido' | 'tiempo'>('recorrido');
+  const { user } = useAuth();
+
   const revisar = useCallback(() => {
     try {
-      if (localStorage.getItem(CLAVE) === 'pendiente') setAbierta(true);
+      if (localStorage.getItem(CLAVE) === 'pendiente') {
+        setMotivo(localStorage.getItem(CLAVE_MOTIVO) === 'tiempo' ? 'tiempo' : 'recorrido');
+        setAbierta(true);
+      }
     } catch {}
   }, []);
 
@@ -155,6 +170,23 @@ export function Encuesta() {
     window.addEventListener(EVENTO, revisar);
     return () => window.removeEventListener(EVENTO, revisar);
   }, [revisar]);
+
+  // Reloj de uso: solo con cuenta (la encuesta se guarda por cuenta) y con la pestaña a la vista.
+  useEffect(() => {
+    if (!user) return;
+    const t = setInterval(() => {
+      if (document.hidden) return;
+      try {
+        const estado = localStorage.getItem(CLAVE);
+        if (estado === 'hecha' || estado === 'saltada' || estado === 'pendiente') return;
+        const s = Number(localStorage.getItem(CLAVE_TIEMPO) ?? '0') + CADA_S;
+        localStorage.setItem(CLAVE_TIEMPO, String(s));
+        // En pleno recorrido no se interrumpe: la encuesta sale al terminarlo.
+        if (s >= A_LOS_S && localStorage.getItem('wm_recorrido') !== 'activo') pedirEncuesta('tiempo');
+      } catch {}
+    }, CADA_S * 1000);
+    return () => clearInterval(t);
+  }, [user]);
 
   if (!abierta) return null;
 
@@ -293,7 +325,13 @@ export function Encuesta() {
                   <X className="h-4 w-4" />
                 </button>
               </div>
-              {paso === 0 && <p className="mt-2 text-[14px] text-tinta-2">Terminaste el recorrido. Cuéntanos qué te pareció: son 2 minutos.</p>}
+              {paso === 0 && (
+                <p className="mt-2 text-[14px] text-tinta-2">
+                  {motivo === 'tiempo'
+                    ? 'Llevas un rato en WiseMotors. ¿Nos cuentas qué te ha parecido? Son 2 minutos.'
+                    : 'Terminaste el recorrido. Cuéntanos qué te pareció: son 2 minutos.'}
+                </p>
+              )}
               <p className="mt-2 text-[22px] font-semibold leading-tight tracking-[-0.03em]">{actual.titulo}</p>
               <div className="mt-3 flex gap-1" aria-hidden>
                 {pasos.map((_, i) => (
