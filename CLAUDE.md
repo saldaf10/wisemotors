@@ -393,7 +393,9 @@ cobertura, migración, seeds, motor de cohortes.
   se mueve solo él, pedido del usuario) Y acompaña a la página (`lateral` en Catalogo.tsx suma el
   scroll de la página a su `scrollTop` cuando ya está pegado arriba): bajando sobre los carros
   también se llega a las marcas. Solo scroll propio NO sirvió (la gente baja con el mouse sobre los
-  carros). Al cambiar un filtro, si los resultados quedaron arriba, la página sube a ellos.
+  carros). Su alto se mide en vivo hasta el borde de abajo de la pantalla (`medir`): con un alto fijo,
+  arriba del todo las últimas marcas quedaban fuera de la vista. Al cambiar un filtro, si los
+  resultados quedaron arriba, la página sube a ellos.
 - Catálogo, orden (17-dic-2026): "Recientes" hasta que haya búsquedas suficientes; desde ahí
   "Más recomendados" por defecto (`lib/popularidad.ts`): cuenta los 3 carros que se le mostraron a
   cada persona en la búsqueda con IA (`busquedas.mostrados`), 3/2/1 puntos por puesto, una vez por

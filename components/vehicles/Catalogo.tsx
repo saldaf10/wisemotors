@@ -97,13 +97,24 @@ export function Catalogo({ vehiculos, populares = null }: { vehiculos: VehiculoT
     const el = lateral.current;
     if (!el) return;
     let antes = window.scrollY;
+    // El alto llega justo hasta el borde de abajo de la pantalla esté donde esté el panel: arriba
+    // del todo (el panel empieza más abajo) un alto fijo dejaba las últimas marcas fuera de la vista.
+    const medir = () => {
+      el.style.maxHeight = `${Math.max(240, window.innerHeight - el.getBoundingClientRect().top - 16)}px`;
+    };
     const acompañar = () => {
       const dy = window.scrollY - antes;
       antes = window.scrollY;
       if (el.getBoundingClientRect().top <= 109) el.scrollTop += dy;
+      medir();
     };
+    medir();
     window.addEventListener('scroll', acompañar, { passive: true });
-    return () => window.removeEventListener('scroll', acompañar);
+    window.addEventListener('resize', medir);
+    return () => {
+      window.removeEventListener('scroll', acompañar);
+      window.removeEventListener('resize', medir);
+    };
   }, []);
 
   // Las versiones del mismo carro van en una sola tarjeta, donde estaba la primera.
