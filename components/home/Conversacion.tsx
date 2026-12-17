@@ -26,6 +26,7 @@ export const claveConversacion = (consulta: string, ajustes: string[]) => [consu
 
 /** Lo que dice la IA de unos resultados: su frase o, sin ella, el conteo. */
 export function respuestaDe(resultados: any): string {
+  if (resultados?.error) return 'Uy, algo falló mientras buscaba. Intenta otra vez en un momento.';
   if (!resultados || Array.isArray(resultados) || !(resultados.total_matches > 0)) {
     return 'No encontré carros con esa combinación. Dime qué cambiar o quita uno de tus mensajes.';
   }
@@ -108,7 +109,7 @@ export function PanelConversacion({
   };
   const quitar = (i: number) => router.push(urlBusqueda(consulta, ajustes.filter((_, j) => j !== i)));
   const ideas = IDEAS.filter(i => !ajustes.some(a => a.toLowerCase() === i.toLowerCase())).slice(0, 3);
-  const sinResultados = !cargando && resultados && respuestaDe(resultados).startsWith('No encontré');
+  const sinResultados = !cargando && resultados && !resultados.error && respuestaDe(resultados).startsWith('No encontré');
 
   return (
     <div className="mx-auto max-w-[860px] rounded-[32px] bg-blanco p-4 md:p-8">
@@ -150,6 +151,15 @@ export function PanelConversacion({
             <MensajeIA recorrido={sinResultados ? 'sin-resultados' : undefined}>
               <p>{respuestaDe(resultados)}</p>
               {!Array.isArray(resultados) && resultados.aviso && <p className="mt-2 text-tinta-2">{resultados.aviso}</p>}
+              {resultados.error && (
+                <button
+                  type="button"
+                  onClick={() => window.location.reload()}
+                  className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-medium text-wise underline-offset-4 hover:underline"
+                >
+                  <RotateCcw className="h-4 w-4" /> Intentar de nuevo
+                </button>
+              )}
               {afinador && <div className="mt-4 border-t border-linea pt-4">{afinador}</div>}
             </MensajeIA>
           )

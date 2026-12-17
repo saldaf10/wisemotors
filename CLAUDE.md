@@ -488,6 +488,14 @@ cobertura, migración, seeds, motor de cohortes.
   Hijo de rejilla con `min-width: 0` (regla base en `globals.css`): una rejilla sin columnas en
   celular (`grid md:grid-cols-2`) crecía con nombres largos y la página se movía de lado. El pie se
   compacta en celular (sin la columna "Cuenta", correo como "Escríbenos").
+  Revisión completa en celular (17-dic-2026, 375 y 360 px sin desbordes): toda grilla de carros
+  (inicio, "Otras opciones" de la búsqueda, perfil del concesionario, favoritos) va de a dos con
+  `TarjetaCarro compacta detallada`, nunca de a una tarjeta grande. Hoja de filtros del catálogo con
+  "Ver N carros" pegado abajo. `NavSecciones` de la ficha mide en cada scroll cuál sección pasó el
+  35 % de la pantalla (con IntersectionObserver se quedaba en "Desempeño") y corre la barra para
+  que la pestaña activa se vea. `BotonCercania` baja de renglón con textos largos. Si la búsqueda
+  falla (servidor o base caídos), la conversación dice "algo falló" con "Intentar de nuevo", no
+  "no encontré carros".
 - **Búsqueda con IA guardada:** `lib/busqueda-guardada.ts`. En el navegador (sessionStorage, 30 min,
   12 búsquedas): al volver de un carro los resultados salen al instante sin llamar a Claude. En el
   servidor (memoria de la instancia, 15 min): la misma búsqueda de otra persona no vuelve a gastar

@@ -313,13 +313,15 @@ export function ResultadosIA({
           <h3 className="t-titulo text-[32px] md:text-[44px]" data-recorrido={podio.length ? undefined : 'resultados'}>
             {podio.length ? 'Otras opciones' : 'Los que cumplen'} <span className="t-ligero text-tinta-2/50">({resto.length})</span>
           </h3>
-          <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          <div className="mt-6 grid grid-cols-2 gap-2 md:mt-8 md:gap-5 xl:grid-cols-3">
             {gruposResto.map((g, i) => (
               <TarjetaCarro
                 key={claveFamilia(g[0])}
                 vehiculo={g[0]}
                 versiones={g.length > 1 ? [...g].sort((a, b) => a.price - b.price) : undefined}
                 indice={i}
+                compacta
+                detallada
               />
             ))}
           </div>

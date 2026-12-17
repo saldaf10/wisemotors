@@ -9,13 +9,14 @@ import { useEffect, useId, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowUpRight, Sparkles } from 'lucide-react';
 
+// Cortos: en el celular la caja muestra ~30 letras y un ejemplo cortado no se entiende.
 const EJEMPLOS = [
-  'Una SUV para la familia que no gaste mucho',
-  'Algo barato pero con fuerza para subir a Las Palmas',
-  'Un eléctrico para moverme por Medellín',
-  'Una pickup fuerte para la finca',
-  'Carro seguro para mi papá, que ya está mayor',
-  'Primer carro, fácil de parquear y económico',
+  'SUV familiar que gaste poco',
+  'Con fuerza para Las Palmas',
+  'Un eléctrico para Medellín',
+  'Pickup fuerte para la finca',
+  'Seguro para mi papá',
+  'Primer carro, fácil de parquear',
 ];
 
 const SUGERENCIAS = [
@@ -87,7 +88,7 @@ export function BuscadorIA({ inicial = '', oscuro = false }: { inicial?: string;
           id={campo}
           value={q}
           onChange={e => setQ(e.target.value)}
-          placeholder={ph || 'Describe cómo vas a usar el carro'}
+          placeholder={ph || 'Cuéntanos qué necesitas'}
           className="h-full min-w-0 flex-1 bg-transparent px-3 text-[16px] text-tinta outline-none placeholder:text-tinta-2/70"
           autoComplete="off"
         />

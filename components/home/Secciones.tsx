@@ -276,9 +276,10 @@ export function Destacados({ vehiculos, total }: { vehiculos: VehiculoTarjeta[];
         </div>
       </div>
 
-      <div key={filtro} className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+      {/* De a dos también en celular, como el catálogo (antes, uno por pantalla: seis pantallas de carros). */}
+      <div key={filtro} className="mt-8 grid grid-cols-2 gap-2 md:mt-10 md:gap-5 xl:grid-cols-3">
         {lista.map((v, i) => (
-          <TarjetaCarro key={v.id} vehiculo={v} indice={i} />
+          <TarjetaCarro key={v.id} vehiculo={v} indice={i} compacta detallada />
         ))}
         {lista.length === 0 && (
           <p className="col-span-full rounded-[28px] bg-tarjeta p-10 text-center text-tinta-2">

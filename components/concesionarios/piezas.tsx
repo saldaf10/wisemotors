@@ -45,10 +45,11 @@ export function BotonCercania({ estado, pedir, claro = false }: { estado: string
       type="button"
       onClick={pedir}
       disabled={estado === 'pidiendo'}
-      className={`pastilla h-11 px-4 text-[14px] ${claro ? 'pastilla--oscura' : ''}`}
+      // Puede ser largo ("Sin permiso de ubicación…"): en celular baja de renglón en vez de salirse de la tarjeta.
+      className={`pastilla !h-auto min-h-11 max-w-full !whitespace-normal px-4 py-2.5 text-left text-[14px] leading-snug ${claro ? 'pastilla--oscura' : ''}`}
       title="Tu ubicación se usa solo en tu navegador para calcular la distancia. No la guardamos."
     >
-      {estado === 'pidiendo' ? <Loader2 className="h-4 w-4 animate-spin" /> : <LocateFixed className="h-4 w-4" />} {texto}
+      {estado === 'pidiendo' ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : <LocateFixed className="h-4 w-4 shrink-0" />} {texto}
     </button>
   );
 }

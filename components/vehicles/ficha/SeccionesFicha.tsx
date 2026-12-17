@@ -11,7 +11,7 @@
 // vende aquí), nunca contra el mundo.
 // ============================================================================
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Armchair,
   BatteryCharging,
@@ -943,28 +943,57 @@ function Medidas({
 // ── Navegación entre secciones (vidrio, con la sección visible marcada) ────
 function NavSecciones({ secciones }: { secciones: { id: string; texto: string }[] }) {
   const [activa, setActiva] = useState(secciones[0]?.id);
+  const barra = useRef<HTMLElement>(null);
+  const claves = secciones.map(s => s.id).join(',');
+  // Activa = la última sección cuyo título ya pasó el 35 % de la pantalla. Se mide en cada
+  // scroll (antes, con IntersectionObserver sobre el título, un deslizado rápido la saltaba
+  // y la barra se quedaba en "Desempeño" hasta el final).
   useEffect(() => {
-    const io = new IntersectionObserver(
-      entradas => {
-        const visible = entradas.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        if (visible) setActiva(visible.target.id);
-      },
-      { rootMargin: '-20% 0px -65% 0px' }
-    );
-    secciones.forEach(s => {
-      const el = document.getElementById(s.id);
-      if (el) io.observe(el);
-    });
-    return () => io.disconnect();
-  }, [secciones]);
+    const ids = claves.split(',');
+    let cuadro = 0;
+    const medir = () => {
+      cuadro = 0;
+      const linea = window.innerHeight * 0.35;
+      let actual = ids[0];
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= linea) actual = id;
+      }
+      setActiva(actual);
+    };
+    const alMover = () => {
+      if (!cuadro) cuadro = requestAnimationFrame(medir);
+    };
+    medir();
+    window.addEventListener('scroll', alMover, { passive: true });
+    window.addEventListener('resize', alMover);
+    return () => {
+      cancelAnimationFrame(cuadro);
+      window.removeEventListener('scroll', alMover);
+      window.removeEventListener('resize', alMover);
+    };
+  }, [claves]);
+  // En celular la barra no cabe: la pestaña activa se corre a la vista (solo la barra, no la página).
+  useEffect(() => {
+    const nav = barra.current;
+    const pestaña = nav?.querySelector<HTMLElement>(`a[href="#${activa}"]`);
+    if (!nav || !pestaña) return;
+    const izquierda = pestaña.offsetLeft - (nav.clientWidth - pestaña.offsetWidth) / 2;
+    nav.scrollTo({ left: Math.max(0, izquierda), behavior: 'smooth' });
+  }, [activa]);
   if (secciones.length < 2) return null;
   return (
     <div className="pointer-events-none sticky top-[84px] z-30 mt-10 flex justify-center md:top-[92px]">
-      <nav aria-label="Secciones de la ficha" className="vidrio pointer-events-auto flex max-w-full gap-1 overflow-x-auto p-[5px] [scrollbar-width:none]">
+      <nav
+        ref={barra}
+        aria-label="Secciones de la ficha"
+        className="vidrio pointer-events-auto flex max-w-full gap-1 overflow-x-auto p-[5px] [scrollbar-width:none]"
+      >
         {secciones.map(s => (
           <a
             key={s.id}
             href={`#${s.id}`}
+            aria-current={activa === s.id ? 'true' : undefined}
             className={`whitespace-nowrap rounded-full px-4 py-2 text-[13px] font-medium transition-all duration-300 ${
               activa === s.id ? 'bg-tinta text-white shadow-[0_6px_16px_-6px_rgba(14,12,17,0.6)]' : 'text-tinta/65 hover:text-tinta'
             }`}

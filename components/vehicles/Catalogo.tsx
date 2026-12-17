@@ -339,16 +339,19 @@ export function Catalogo({ vehiculos, populares = null }: { vehiculos: VehiculoT
       {panel && (
         <div className="fixed inset-0 z-[60] lg:hidden">
           <button className="absolute inset-0 bg-black/40" aria-label="Cerrar filtros" onClick={() => setPanel(false)} />
-          <div className="hoja-filtros absolute inset-y-0 right-0 w-[min(420px,92vw)] overflow-y-auto bg-papel p-6">
+          <div className="hoja-filtros absolute inset-y-0 right-0 w-[min(420px,92vw)] overflow-y-auto bg-papel px-6 pt-6">
             <div className="mb-6 flex justify-end">
               <button onClick={() => setPanel(false)} className="flecha" aria-label="Cerrar filtros">
                 <X className="h-4 w-4" />
               </button>
             </div>
             {filtros}
-            <button onClick={() => setPanel(false)} className="pastilla pastilla--tinta mt-10 w-full justify-center">
-              Ver {filtrados.length} carros
-            </button>
+            {/* Siempre a la vista: antes había que bajar por todas las marcas para encontrarlo. */}
+            <div className="sticky bottom-0 -mx-6 mt-8 bg-papel/95 px-6 pb-6 pt-3 backdrop-blur">
+              <button onClick={() => setPanel(false)} className="pastilla pastilla--tinta !h-12 w-full justify-center">
+                Ver {filtrados.length} {filtrados.length === 1 ? 'carro' : 'carros'}
+              </button>
+            </div>
           </div>
         </div>
       )}

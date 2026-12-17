@@ -67,7 +67,8 @@ function Inicio() {
         if (datos && !d.error) guardarBusqueda(clave, datos); // los errores no se guardan: se reintentan
         if (vigente) setResultados(datos);
       })
-      .catch(() => vigente && setResultados([]))
+      // Un error no es "no hay carros": la conversación lo dice y ofrece reintentar.
+      .catch(() => vigente && setResultados({ error: true } as any))
       .finally(() => vigente && setCargandoIA(false));
     requestAnimationFrame(() => document.getElementById('resultados')?.scrollIntoView({ behavior: 'smooth' }));
     return () => {

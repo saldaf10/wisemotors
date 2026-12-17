@@ -58,10 +58,12 @@ export function FavoritesComparison() {
           </Link>
         )}
       </div>
-      <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+      <div className="mt-8 grid grid-cols-2 gap-2 md:mt-10 md:gap-5 xl:grid-cols-3">
         {loading && favorites.length === 0
-          ? Array.from({ length: 3 }, (_, i) => <div key={i} className="h-[380px] animate-pulse rounded-[28px] bg-tarjeta" />)
-          : favorites.map((v, i) => <TarjetaCarro key={v.id} vehiculo={v as unknown as VehiculoTarjeta} indice={i} />)}
+          ? Array.from({ length: 2 }, (_, i) => <div key={i} className="h-[300px] animate-pulse rounded-[18px] bg-tarjeta md:h-[380px] md:rounded-[28px]" />)
+          : favorites.map((v, i) => (
+              <TarjetaCarro key={v.id} vehiculo={v as unknown as VehiculoTarjeta} indice={i} compacta detallada />
+            ))}
       </div>
     </div>
   );

@@ -50,7 +50,7 @@ export function PerfilConcesionario({ c, carros }: { c: Concesionario; carros: V
                   value={nombre}
                   onChange={e => setNombre(e.target.value)}
                   placeholder="¿Cómo te llamas?"
-                  className="h-14 min-w-0 flex-1 rounded-full border border-linea bg-blanco px-5 text-[16px] outline-none md:text-[15px] focus:border-tinta"
+                  className="h-14 min-w-0 shrink-0 rounded-full border border-linea bg-blanco px-5 text-[16px] outline-none focus:border-tinta sm:flex-1 md:text-[15px]"
                 />
                 <button type="submit" className="pastilla pastilla--verde h-14 justify-center px-8 text-[17px] font-semibold">
                   {escrito ? <Check className="h-5 w-5" /> : <MessageCircle className="h-5 w-5" />} {escrito ? 'Escribirles otra vez' : 'Escribirles por WhatsApp'}
@@ -73,9 +73,10 @@ export function PerfilConcesionario({ c, carros }: { c: Concesionario; carros: V
           Lo que vende. <span className="text-tinta-2/50">{carros.length} {carros.length === 1 ? 'carro' : 'carros'} en WiseMotors.</span>
         </h2>
         {carros.length > 0 ? (
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          // De a dos en celular, como el catálogo (Autolarte tiene 44: de a uno eran 44 pantallas).
+          <div className="mt-6 grid grid-cols-2 gap-2 md:mt-8 md:gap-5 xl:grid-cols-3">
             {carros.map((v, i) => (
-              <TarjetaCarro key={v.id} vehiculo={v} indice={i} />
+              <TarjetaCarro key={v.id} vehiculo={v} indice={i} compacta detallada />
             ))}
           </div>
         ) : (
