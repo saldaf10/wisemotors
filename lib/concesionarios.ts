@@ -13,3 +13,18 @@ export async function sincronizarCarros(tx: Prisma.TransactionClient, dealerId: 
   if (agregar.length) await tx.vehicleDealer.createMany({ data: agregar.map(vehicleId => ({ dealerId, vehicleId })), skipDuplicates: true });
   return { agregados: agregar.length, quitados: quitar.length };
 }
+
+/**
+ * Concesionarios de un carro recién subido. Si no se marcó ninguno y hay un solo concesionario
+ * (hoy Autolarte vende todo el catálogo), el carro queda en ese: así nunca sale un carro sin dónde comprarlo.
+ */
+export async function concesionariosDelCarroNuevo(
+  db: Pick<Prisma.TransactionClient, 'dealer'>,
+  pedidos: string[],
+): Promise<string[]> {
+  if (pedidos.length) {
+    return (await db.dealer.findMany({ where: { id: { in: pedidos } }, select: { id: true } })).map(d => d.id);
+  }
+  const todos = await db.dealer.findMany({ select: { id: true }, take: 2 });
+  return todos.length === 1 ? [todos[0].id] : [];
+}

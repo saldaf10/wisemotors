@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { vehicleSchema } from '@/lib/schemas/vehicle';
 import { requireAdmin } from '@/lib/api-auth';
+import { concesionariosDelCarroNuevo } from '@/lib/concesionarios';
 
 // GET /api/vehicles - Obtener vehículos con filtros
 export async function GET(request: NextRequest) {
@@ -214,9 +215,10 @@ export async function POST(request: NextRequest) {
         data: vehicleDataForDB
       });
 
-      // 2. Crear las relaciones con concesionarios
-      if (dealerIds && dealerIds.length > 0) {
-        const vehicleDealers = dealerIds.map(dealerId => ({
+      // 2. Crear las relaciones con concesionarios (si no se marcó ninguno y hay uno solo, ese)
+      const concesionarios = await concesionariosDelCarroNuevo(tx, dealerIds ?? []);
+      if (concesionarios.length > 0) {
+        const vehicleDealers = concesionarios.map(dealerId => ({
           vehicleId: vehicle.id,
           dealerId: dealerId
         }));

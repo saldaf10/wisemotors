@@ -10,6 +10,7 @@ import { prisma } from '@/lib/prisma';
 import { ATTRIBUTE_REGISTRY, attributeAppliesTo } from '@/lib/attributes/registry';
 import { computeCoverage } from '@/lib/attributes/coverage';
 import { familiaEntre } from '@/lib/versiones';
+import { concesionariosDelCarroNuevo } from '@/lib/concesionarios';
 
 export interface AcceptedFact {
   key: string;
@@ -169,9 +170,7 @@ export async function publishDraft(input: PublishInput): Promise<PublishResult> 
   const coverage = computeCoverage(fuelType, new Set([...clean.map(f => f.key), 'commercial.priceCop']));
 
   const pedidos = Array.from(new Set((input.dealerIds ?? []).filter(x => typeof x === 'string'))).slice(0, 50);
-  const dealers = pedidos.length
-    ? await prisma.dealer.findMany({ where: { id: { in: pedidos } }, select: { id: true } })
-    : [];
+  const dealers = (await concesionariosDelCarroNuevo(prisma, pedidos)).map(id => ({ id }));
 
   const vehicle = await prisma.vehicle.create({
     data: {

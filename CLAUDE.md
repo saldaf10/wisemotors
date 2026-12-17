@@ -194,6 +194,11 @@ cobertura, migración, seeds, motor de cohortes.
   Distancia en línea recta calculada EN EL NAVEGADOR (`hooks/useMiUbicacion`, solo al tocar el
   botón; nunca llega al servidor). Páginas públicas `/concesionarios` y `/concesionarios/[id]`
   (sus carros + JSON-LD AutoDealer, en el sitemap). Test: `verify-mapas.ts`.
+- **Un solo concesionario: Autolarte** (id `autolarte`, desde el 17-dic-2026; se borraron los dos
+  "Concesionario de Prueba"). Vende los 44 carros. Teléfono = conmutador fijo (604 444 9545), así
+  que los botones van al WhatsApp de WiseMotors con "Autolarte" en el mensaje. Falta link de Maps,
+  horario y correo (se llenan en el admin). Carro nuevo sin concesionario marcado y un solo
+  concesionario en la base → queda en ese (`concesionariosDelCarroNuevo` en `lib/concesionarios.ts`).
 - **Contacto con varios concesionarios** (`components/concesionarios/Contacto.tsx`): si el carro
   lo vende uno (o ninguno), directo a WhatsApp; si son varios, `ListaContacto` (diálogo / hoja
   en el celular) ordenada por distancia con un botón verde por concesionario: puede escribirle
