@@ -236,7 +236,7 @@ export function Comparador({ vehiculos }: { vehiculos: Vehiculo[] }) {
 
       <Titular
         titulo="Lo que dice la IA"
-        bajada="Claude leyó todos los datos que tenemos de cada carro y te lo explica sin tecnicismos. No inventa: si un dato falta, no lo usa."
+        bajada="Claude leyó todos los datos que tenemos de cada carro y te lo explica sin tecnicismos."
       />
       <VeredictoIA vehiculos={vehiculos} nombre={nombre} color={color} />
 
