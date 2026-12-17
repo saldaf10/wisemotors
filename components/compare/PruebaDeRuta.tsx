@@ -128,7 +128,7 @@ export function PruebaDeRuta({ vehiculos }: { vehiculos: Carro[] }) {
                     value={nombre}
                     onChange={e => setNombre(e.target.value)}
                     placeholder="¿Cómo te llamas?"
-                    className="h-11 w-full min-w-0 shrink-0 rounded-full border border-linea bg-blanco px-4 text-[14px] outline-none focus:border-tinta md:w-auto md:flex-1"
+                    className="h-11 w-full min-w-0 shrink-0 rounded-full border border-linea bg-blanco px-4 text-[16px] outline-none md:text-[14px] focus:border-tinta md:w-auto md:flex-1"
                   />
                   <button type="submit" className="pastilla pastilla--tinta h-11 justify-center px-4 text-[14px]">
                     WhatsApp <ArrowUpRight className="h-4 w-4" />

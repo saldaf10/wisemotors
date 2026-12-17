@@ -50,7 +50,7 @@ export function PerfilConcesionario({ c, carros }: { c: Concesionario; carros: V
                   value={nombre}
                   onChange={e => setNombre(e.target.value)}
                   placeholder="¿Cómo te llamas?"
-                  className="h-14 min-w-0 flex-1 rounded-full border border-linea bg-blanco px-5 text-[15px] outline-none focus:border-tinta"
+                  className="h-14 min-w-0 flex-1 rounded-full border border-linea bg-blanco px-5 text-[16px] outline-none md:text-[15px] focus:border-tinta"
                 />
                 <button type="submit" className="pastilla pastilla--verde h-14 justify-center px-8 text-[17px] font-semibold">
                   {escrito ? <Check className="h-5 w-5" /> : <MessageCircle className="h-5 w-5" />} {escrito ? 'Escribirles otra vez' : 'Escribirles por WhatsApp'}

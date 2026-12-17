@@ -28,7 +28,7 @@ export function ListaConcesionarios({ lista }: { lista: (Concesionario & { carro
             onChange={e => setQ(e.target.value)}
             placeholder="Busca por nombre, ciudad o barrio"
             aria-label="Buscar concesionarios"
-            className="h-12 w-full rounded-full border border-linea bg-blanco pl-11 pr-5 text-[15px] focus:border-tinta focus:outline-none"
+            className="h-12 w-full rounded-full border border-linea bg-blanco pl-11 pr-5 text-[16px] md:text-[15px] focus:border-tinta focus:outline-none"
           />
         </div>
         <BotonCercania estado={estado} pedir={pedir} />

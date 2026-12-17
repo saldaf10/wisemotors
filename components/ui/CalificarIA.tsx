@@ -88,7 +88,7 @@ export function CalificarIA({
             onChange={e => setComentario(e.target.value)}
             maxLength={1000}
             placeholder="¿Qué esperabas encontrar? (opcional)"
-            className={`h-10 min-w-[220px] flex-1 rounded-full border px-4 text-[14px] ${oscuro ? 'border-white/20 bg-transparent text-white placeholder:text-white/40' : 'border-linea bg-blanco'}`}
+            className={`h-10 min-w-[220px] flex-1 rounded-full border px-4 text-[16px] md:text-[14px] ${oscuro ? 'border-white/20 bg-transparent text-white placeholder:text-white/40' : 'border-linea bg-blanco'}`}
           />
           <button type="submit" className="pastilla pastilla--wise h-10 px-4 text-[13px]" disabled={!comentario.trim()}>
             Enviar

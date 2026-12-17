@@ -679,3 +679,18 @@
 .recorrido-tarjeta[data-anclado] .recorrido-flecha { display: block; }
 .recorrido-tarjeta[data-anclado='abajo'] .recorrido-flecha { top: -7px; }
 .recorrido-tarjeta[data-anclado='arriba'] .recorrido-flecha { bottom: -7px; }
+
+/* ---------------------------------------------------------------------------
+   Celular (dic-2026): en pantallas angostas el texto pequeño se leía diminuto.
+   Fuera de capas para ganarle a las utilidades base; las variantes sm:/md: no
+   se tocan (son otras clases), así que escritorio queda igual.
+   --------------------------------------------------------------------------- */
+@media (max-width: 639px) {
+  .text-\[10px\], .text-\[10\.5px\] { font-size: 11.5px; }
+  .text-\[11px\], .text-\[11\.5px\] { font-size: 12.5px; }
+  .text-\[12px\], .text-\[12\.5px\] { font-size: 13.5px; }
+  .text-\[13px\], .text-\[13\.5px\] { font-size: 14.5px; }
+  .text-\[14px\], .text-\[14\.5px\] { font-size: 15.5px; }
+  .text-\[15px\] { font-size: 16px; }
+  .t-meta { font-size: 12px; }
+}

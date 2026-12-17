@@ -3,6 +3,13 @@ import { categorizeQuery } from '@/lib/ai/categorization';
 import { processResults } from '@/lib/ai/results';
 import { registrarBusqueda } from '@/lib/demanda-servidor';
 import { verifyToken } from '@/lib/auth';
+import { memoriaServidor } from '@/lib/busqueda-guardada';
+
+// La misma búsqueda en los últimos 15 min (otra persona, otra pestaña) no vuelve a llamar a Claude.
+const yaBuscadas = memoriaServidor<{
+  intencion: Awaited<ReturnType<typeof categorizeQuery>>;
+  resultados: Awaited<ReturnType<typeof processResults>>;
+}>(15 * 60_000, 200);
 
 export const runtime = 'nodejs';
 
@@ -24,8 +31,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Prompt inválido' }, { status: 400 });
     }
 
+    const guardada = yaBuscadas.leer(prompt);
     // STEP 1: Categorize the query (subjective vs objective vs hybrid)
-    const categorizedIntent = await categorizeQuery(prompt);
+    const categorizedIntent = guardada?.intencion ?? (await categorizeQuery(prompt));
     
     // DEBUG: Log what the AI categorized
     console.log(`[AI Recommendations] Query: "${prompt}"`);
@@ -35,7 +43,8 @@ export async function POST(request: NextRequest) {
     console.log(`[AI Recommendations] Reasoning: ${categorizedIntent.reasoning}`);
     
     // STEP 2: Process results based on query type
-    const processedResults = await processResults(categorizedIntent);
+    const processedResults = guardada?.resultados ?? (await processResults(categorizedIntent));
+    if (!guardada) yaBuscadas.guardar(prompt, { intencion: categorizedIntent, resultados: processedResults });
     
     // Demanda: se guarda qué quería la persona (agrupado por intención) para
     // los informes. Sin nombre ni IP; la ciudad es la que estima Vercel.

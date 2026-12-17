@@ -10,6 +10,7 @@ import { ResultadosIA } from '@/components/home/ResultadosIA';
 import { FilterButtons } from '@/components/landing/FilterButtons';
 import { getAuthToken } from '@/lib/admin-fetch';
 import { sesionAnonima } from '@/lib/sesion-anonima';
+import { guardarBusqueda, leerBusquedaGuardada } from '@/lib/busqueda-guardada';
 
 function Inicio() {
   const router = useRouter();
@@ -35,8 +36,16 @@ function Inicio() {
       setResultados(null);
       return;
     }
+    // Ya buscada en esta pestaña (p. ej. al volver de un carro): sale al instante y sin gastar tokens.
+    const guardada = leerBusquedaGuardada<any>(query);
+    if (guardada) {
+      setResultados(guardada);
+      setCargandoIA(false);
+      return;
+    }
     setCargandoIA(true);
     setResultados(null);
+    let vigente = true;
     const token = getAuthToken();
     fetch('/api/ai/recommendations', {
       method: 'POST',
@@ -44,11 +53,18 @@ function Inicio() {
       // La sesión anónima cuenta personas únicas en la demanda (se guarda con hash).
       body: JSON.stringify({ prompt: query, sesion: sesionAnonima() }),
     })
-      .then(r => r.json())
-      .then(d => setResultados(d.results || d))
-      .catch(() => setResultados([]))
-      .finally(() => setCargandoIA(false));
+      .then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then(d => {
+        const datos = d.results || d;
+        if (datos && !d.error) guardarBusqueda(query, datos); // los errores no se guardan: se reintentan
+        if (vigente) setResultados(datos);
+      })
+      .catch(() => vigente && setResultados([]))
+      .finally(() => vigente && setCargandoIA(false));
     requestAnimationFrame(() => document.getElementById('resultados')?.scrollIntoView({ behavior: 'smooth' }));
+    return () => {
+      vigente = false;
+    };
   }, [query]);
 
   const hayResultados =

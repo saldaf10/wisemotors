@@ -45,7 +45,7 @@ interface Bienvenido {
 }
 
 const campo =
-  'h-12 w-full rounded-2xl border border-white/15 bg-white/[0.06] px-4 text-[15px] text-white placeholder:text-white/40 outline-none transition focus:border-wise-lila/70 focus:bg-white/[0.09]';
+  'h-12 w-full rounded-2xl border border-white/15 bg-white/[0.06] px-4 text-[16px] text-white md:text-[15px] placeholder:text-white/40 outline-none transition focus:border-wise-lila/70 focus:bg-white/[0.09]';
 
 /** A dónde ir después de ingresar: ?next=, o la página que pidió (la URL se conserva), o el inicio. */
 function destinoAlIngresar(): string {
@@ -67,7 +67,7 @@ function Ceremonia({ b }: { b: Bienvenido }) {
   };
   const numero = b.invitacion !== null ? String(b.invitacion).padStart(3, '0') : null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-clip bg-showroom px-5 text-white">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-showroom px-5 text-white">
       <div aria-hidden className="pointer-events-none absolute inset-0">
         <div className="bienvenida-halo absolute left-1/2 top-1/2 h-[80vmax] w-[80vmax] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(136,28,183,0.45),transparent)]" />
       </div>
@@ -202,9 +202,9 @@ export function Bienvenida() {
   );
 
   return (
-    <div className="relative isolate flex min-h-[100svh] flex-col overflow-clip bg-showroom text-white">
+    <div className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-showroom text-white">
       {/* Luz morada y la W casi invisible de fondo */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         <div className="absolute -right-[18vw] top-1/2 w-[95vw] max-w-[1100px] -translate-y-1/2 opacity-[0.06] md:-right-[8vw] md:w-[70vw]">
           <LogoMarca className="h-auto w-full" tono="blanco" />
         </div>
@@ -213,30 +213,30 @@ export function Bienvenida() {
 
       <header className="mx-auto flex w-full max-w-[1200px] items-center justify-between px-4 pt-6 md:px-8 md:pt-8">
         <Logo oscuro />
-        <span className="rounded-full border border-wise-lila/30 bg-wise/15 px-3 py-1 font-mono text-[10.5px] uppercase tracking-[0.18em] text-wise-lila">
+        <span className="rounded-full border border-wise-lila/30 bg-wise/15 whitespace-nowrap px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-wise-lila md:px-3 md:text-[10.5px] md:tracking-[0.16em]">
           Solo con invitación
         </span>
       </header>
 
       <main className="mx-auto grid w-full max-w-[1200px] flex-1 items-center gap-10 px-4 py-10 md:grid-cols-12 md:gap-12 md:px-8 md:py-16">
         <div className="md:col-span-7">
-          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-wise-lila">Acceso anticipado · 100 personas</p>
-          <h1 className="t-titulo mt-5 text-[42px] sm:text-[56px] md:text-[72px]">
+          <p className="font-mono text-[12.5px] uppercase tracking-[0.16em] text-wise-lila md:text-[11px]">Acceso anticipado · 100 personas</p>
+          <h1 className="t-titulo mt-5 text-[46px] sm:text-[56px] md:text-[72px]">
             Te guardamos <span className="text-wise-lila">un puesto.</span>
           </h1>
-          <p className="mt-6 max-w-[520px] text-[17px] leading-relaxed text-white/65">
+          <p className="mt-6 max-w-[520px] text-[18px] leading-relaxed md:text-[17px] text-white/65">
             WiseMotors te ayuda a escoger carro sin saber de carros: nos cuentas cómo vives y te decimos cuál. Antes de abrirlo a todo
             el mundo, queremos que tú lo pruebes.
           </p>
-          <ul className="mt-7 grid max-w-[520px] gap-2.5 text-[14.5px] text-white/75 sm:grid-cols-3 sm:gap-3">
+          <ul className="mt-7 grid max-w-[520px] gap-3 text-[16px] text-white/75 md:text-[14.5px] sm:grid-cols-3 sm:gap-3">
             {[
               { icono: Search, texto: 'Busca con tus palabras' },
               { icono: Scale, texto: 'Compara frente a frente' },
               { icono: CalendarCheck, texto: 'Agenda la prueba de ruta' },
             ].map(({ icono: Icono, texto }) => (
               <li key={texto} className="flex items-center gap-2.5 sm:flex-col sm:items-start">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/[0.08] text-wise-lila">
-                  <Icono className="h-4 w-4" />
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/[0.08] text-wise-lila md:h-8 md:w-8">
+                  <Icono className="h-[18px] w-[18px] md:h-4 md:w-4" />
                 </span>
                 {texto}
               </li>
@@ -264,7 +264,7 @@ export function Bienvenida() {
                   role="tab"
                   aria-selected={modo === m}
                   onClick={() => cambiarModo(m)}
-                  className={`h-10 rounded-full text-[13.5px] font-medium transition-colors ${modo === m ? 'bg-white text-tinta' : 'text-white/60 hover:text-white'}`}
+                  className={`h-11 whitespace-nowrap rounded-full text-[13.5px] font-medium transition-colors md:h-10 ${modo === m ? 'bg-white text-tinta' : 'text-white/60 hover:text-white'}`}
                 >
                   {t}
                 </button>
@@ -274,8 +274,8 @@ export function Bienvenida() {
             {modo === 'crear' ? (
               <form onSubmit={crear} noValidate className="mt-6">
                 {/* El código, como un boleto */}
-                <label className="boleto block rounded-[20px] border border-dashed border-wise-lila/45 bg-wise/[0.12] px-4 pb-4 pt-3">
-                  <span className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-wise-lila">Tu código de invitación</span>
+                <label className="boleto block rounded-[20px] border border-dashed border-wise-lila/45 bg-wise/[0.12] px-4 pb-4 pt-4 text-center">
+                  <span className="font-mono text-[12px] uppercase tracking-[0.18em] text-wise-lila md:text-[10.5px]">Tu código de invitación</span>
                   <input
                     value={codigo}
                     onChange={e => setCodigo(escribirCodigo(e.target.value))}
@@ -284,7 +284,7 @@ export function Bienvenida() {
                     autoCapitalize="none"
                     autoComplete="off"
                     spellCheck={false}
-                    className="mt-1 w-full bg-transparent font-mono text-[32px] font-medium tracking-[0.18em] text-white outline-none placeholder:text-white/25"
+                    className="mt-2 w-full bg-transparent pl-[0.2em] text-center font-mono text-[36px] font-medium tracking-[0.2em] text-white outline-none placeholder:text-white/25 md:text-[32px]"
                   />
                 </label>
 
@@ -315,8 +315,8 @@ export function Bienvenida() {
                   </div>
                 </div>
 
-                <label className="mt-4 flex cursor-pointer gap-3 text-[12.5px] leading-snug text-white/60">
-                  <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-[#881cb7]" checked={autoriza} onChange={e => setAutoriza(e.target.checked)} />
+                <label className="mt-4 flex cursor-pointer gap-3 text-[14px] leading-snug text-white/60 md:text-[12.5px]">
+                  <input type="checkbox" className="mt-0.5 h-5 w-5 md:h-4 md:w-4 shrink-0 accent-[#881cb7]" checked={autoriza} onChange={e => setAutoriza(e.target.checked)} />
                   <span>
                     Autorizo a WiseMotors a guardar mis datos para darme acceso y contarme novedades (Ley 1581 de 2012). Puedo pedir que los
                     borren escribiendo a {CORREO_DATOS}.
@@ -324,15 +324,15 @@ export function Bienvenida() {
                 </label>
 
                 {error && (
-                  <p role="alert" className="mt-4 text-[13px] text-rose-300">
+                  <p role="alert" className="mt-4 text-[14px] text-rose-300 md:text-[13px]">
                     {error}
                   </p>
                 )}
 
-                <button type="submit" disabled={enviando} className="pastilla pastilla--wise mt-5 h-12 w-full justify-center text-[15px] disabled:opacity-70">
+                <button type="submit" disabled={enviando} className="pastilla pastilla--wise mt-5 h-14 w-full justify-center text-[17px] md:h-12 md:text-[15px] disabled:opacity-70">
                   {enviando ? <Loader2 className="h-4 w-4 animate-spin" /> : <>Entrar a WiseMotors <ArrowRight className="h-4 w-4" /></>}
                 </button>
-                <p className="mt-3 text-center text-[12.5px] text-white/45">¿No tienes código? Pídeselo a quien te habló de WiseMotors.</p>
+                <p className="mt-3 text-center text-[14px] text-white/45 md:text-[12.5px]">¿No tienes código? Pídeselo a quien te habló de WiseMotors.</p>
               </form>
             ) : (
               <form onSubmit={ingresar} noValidate className="mt-6 space-y-3">
@@ -359,11 +359,11 @@ export function Bienvenida() {
                   {ojo}
                 </div>
                 {error && (
-                  <p role="alert" className="pt-1 text-[13px] text-rose-300">
+                  <p role="alert" className="pt-1 text-[14px] text-rose-300 md:text-[13px]">
                     {error}
                   </p>
                 )}
-                <button type="submit" disabled={enviando} className="pastilla pastilla--wise mt-2 h-12 w-full justify-center text-[15px] disabled:opacity-70">
+                <button type="submit" disabled={enviando} className="pastilla pastilla--wise mt-2 h-14 w-full justify-center text-[17px] md:h-12 md:text-[15px] disabled:opacity-70">
                   {enviando ? <Loader2 className="h-4 w-4 animate-spin" /> : <>Ingresar <ArrowRight className="h-4 w-4" /></>}
                 </button>
               </form>

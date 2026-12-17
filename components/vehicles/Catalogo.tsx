@@ -162,7 +162,7 @@ export function Catalogo({ vehiculos, populares = null }: { vehiculos: VehiculoT
           value={texto}
           onChange={e => setTexto(e.target.value)}
           placeholder="Marca o modelo"
-          className="h-12 w-full rounded-2xl border border-linea bg-blanco pl-11 pr-4 text-[15px] outline-none transition-colors focus:border-tinta"
+          className="h-12 w-full rounded-2xl border border-linea bg-blanco pl-11 pr-4 text-[16px] outline-none md:text-[15px] transition-colors focus:border-tinta"
         />
       </label>
 

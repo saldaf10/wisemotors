@@ -140,7 +140,7 @@ function Comentario({ valor, onCambio, placeholder, obligatorio = false }: { val
       maxLength={2000}
       rows={3}
       required={obligatorio}
-      className="w-full resize-none rounded-[14px] border border-linea bg-blanco px-3.5 py-2.5 text-[14px] leading-relaxed outline-none transition-colors placeholder:text-tinta-2/70 focus:border-wise"
+      className="w-full resize-none rounded-[14px] border border-linea bg-blanco px-3.5 py-2.5 text-[16px] md:text-[14px] leading-relaxed outline-none transition-colors placeholder:text-tinta-2/70 focus:border-wise"
     />
   );
 }

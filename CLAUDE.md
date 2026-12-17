@@ -480,3 +480,13 @@ cobertura, migración, seeds, motor de cohortes.
   `aviso` arriba de los resultados.
 - Stakeholder que da feedback: Olarte. Público objetivo: compradores NO expertos —
   el copy nunca asume conocimiento técnico.
+- **Celular (17-dic-2026):** en pantallas < 640 px el texto pequeño sube 1–1,5 px con una regla global
+  al final de `globals.css` (las variantes sm:/md: no se tocan). Los campos de texto van a 16 px en
+  celular (`text-[16px] md:text-[15px]`): con menos, el iPhone hace zoom al tocarlos y la página queda
+  descuadrada. Fondos decorativos que se salen: recortar con `overflow-hidden`, no `overflow-clip`
+  (iOS < 16 no lo conoce y encoge toda la página).
+- **Búsqueda con IA guardada:** `lib/busqueda-guardada.ts`. En el navegador (sessionStorage, 30 min,
+  12 búsquedas): al volver de un carro los resultados salen al instante sin llamar a Claude. En el
+  servidor (memoria de la instancia, 15 min): la misma búsqueda de otra persona no vuelve a gastar
+  tokens; la demanda se sigue registrando. Misma búsqueda = igual sin mayúsculas, tildes ni espacios.
+

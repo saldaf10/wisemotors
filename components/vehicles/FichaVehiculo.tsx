@@ -118,7 +118,7 @@ function FormNombre({ nombre, setNombre, onSubmit }: { nombre: string; setNombre
         value={nombre}
         onChange={e => setNombre(e.target.value)}
         placeholder="¿Cómo te llamas?"
-        className="h-12 min-w-0 flex-1 rounded-full border border-linea bg-blanco px-5 text-[15px] outline-none focus:border-tinta"
+        className="h-12 min-w-0 flex-1 rounded-full border border-linea bg-blanco px-5 text-[16px] outline-none md:text-[15px] focus:border-tinta"
       />
       <button type="submit" className="pastilla pastilla--tinta h-12 px-5">
         Abrir WhatsApp <ArrowUpRight className="h-4 w-4" />

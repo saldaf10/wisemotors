@@ -553,7 +553,7 @@ export function Recorrido() {
   // Fuera de su página: un aviso pequeño con la pista.
   if (!aqui) {
     return (
-      <div className="fixed bottom-4 left-1/2 z-[95] flex w-[calc(100%-32px)] max-w-[520px] -translate-x-1/2 items-center gap-3 rounded-full bg-tinta px-5 py-3 text-[13.5px] text-white shadow-2xl">
+      <div className="fixed bottom-4 left-1/2 z-[95] flex w-[calc(100%-32px)] max-w-[520px] -translate-x-1/2 items-center gap-3 rounded-full bg-tinta px-5 py-3.5 text-[15px] text-white shadow-2xl sm:text-[13.5px]">
         <span className="t-meta shrink-0 text-wise-lila">{numero}</span>
         <span className="min-w-0 flex-1 truncate">{actual.pista}</span>
         <button onClick={saltar} className="shrink-0 text-white/60 hover:text-white">
@@ -576,22 +576,22 @@ export function Recorrido() {
       <div className="flex items-start justify-between gap-3">
         <p className="t-meta text-wise-lila">{numero}</p>
         <button onClick={saltar} aria-label="Salir del recorrido" className="-m-1 rounded-full p-1 text-white/50 hover:text-white">
-          <X className="h-4 w-4" />
+          <X className="h-5 w-5 sm:h-4 sm:w-4" />
         </button>
       </div>
-      <p className="mt-2 text-[19px] font-semibold leading-tight tracking-[-0.03em]">{vista!.titulo}</p>
-      <p className="mt-2 text-[14.5px] leading-relaxed text-white/75">{vista!.texto}</p>
+      <p className="mt-2 text-[22px] font-semibold leading-tight sm:text-[19px] tracking-[-0.03em]">{vista!.titulo}</p>
+      <p className="mt-2 text-[16px] leading-relaxed text-white/75 sm:text-[14.5px]">{vista!.texto}</p>
       <div className="mt-4 flex items-center justify-between gap-3">
-        <button onClick={saltar} className="text-[13px] text-white/55 hover:text-white">
+        <button onClick={saltar} className="py-2 text-[15px] text-white/55 hover:text-white sm:text-[13px]">
           Saltar recorrido
         </button>
         {/* Si el paso necesita una acción, no hay "Siguiente": se dice qué hacer (o se salta el recorrido). */}
         {puedeSeguir ? (
-          <button onClick={avanzar} className="pastilla pastilla--wise h-10 px-5 text-[14px]">
+          <button onClick={avanzar} className="pastilla pastilla--wise h-12 px-6 text-[16px] sm:h-10 sm:px-5 sm:text-[14px]">
             {actual.boton ?? 'Siguiente'}
           </button>
         ) : (
-          <p className="max-w-[58%] text-right text-[13px] font-medium leading-snug text-wise-lila">{vista!.requiere}</p>
+          <p className="max-w-[58%] text-right text-[15px] font-medium sm:text-[13px] leading-snug text-wise-lila">{vista!.requiere}</p>
         )}
       </div>
     </div>

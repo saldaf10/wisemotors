@@ -149,7 +149,7 @@ export function ListaContacto({
             value={nombre}
             onChange={e => setNombre(e.target.value)}
             placeholder="¿Cómo te llamas?"
-            className="h-12 w-full rounded-full border border-linea bg-blanco px-5 text-[15px] outline-none focus:border-tinta"
+            className="h-12 w-full rounded-full border border-linea bg-blanco px-5 text-[16px] outline-none md:text-[15px] focus:border-tinta"
           />
           {lista.some(c => typeof c.lat === 'number') && (
             <div className="flex flex-wrap items-center gap-2">
