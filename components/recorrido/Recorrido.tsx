@@ -94,7 +94,7 @@ const BUSCANDO: Alterno = {
 const SIN_RESULTADOS: Alterno = {
   si: () => hay('[data-recorrido="sin-resultados"]'),
   titulo: 'No salió ningún carro',
-  texto: 'Con esas palabras no encontramos carros. Prueba otra búsqueda arriba o toca una de las opciones que te proponemos.',
+  texto: 'Con esas palabras no encontramos carros. Escríbele a la IA qué cambiar o quita uno de tus mensajes (la ×).',
   objetivo: ['[data-recorrido="sin-resultados"]'],
   requiere: 'Busca otra vez para seguir.',
 };

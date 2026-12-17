@@ -15,17 +15,13 @@
 // ============================================================================
 
 import Link from 'next/link';
-import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowUpRight, Check, Layers } from 'lucide-react';
-import { Afinador, aplicar, type Carro, type Respuestas } from '@/components/home/Afinador';
+import { aplicar, type Carro, type Respuestas } from '@/components/home/Afinador';
 import { CarRender } from '@/components/car/CarRender';
 import { TarjetaCarro, type VehiculoTarjeta } from '@/components/car/TarjetaCarro';
-import { BuscadorIA } from '@/components/home/BuscadorIA';
-import { AjustarBusqueda } from '@/components/home/Conversacion';
 import { CalificarIA } from '@/components/ui/CalificarIA';
 import { datosClave, millones, palabraGigante, tresDatos } from '@/lib/vehiculo-datos';
-import { AvisoIA } from '@/components/ui/AvisoIA';
 import { BotonFavorito } from '@/components/car/BotonFavorito';
 import { agruparVersiones, claveFamilia, etiquetaVersion } from '@/lib/versiones';
 
@@ -105,27 +101,35 @@ interface Resultado {
   reasons?: string[];
 }
 
+/** Los carros de unos resultados, completados con el catálogo (fotos, ficha) y sin repetidos. */
+export function carrosDeResultados(resultados: any, catalogo: VehiculoTarjeta[]): Carro[] {
+  if (!resultados || Array.isArray(resultados)) return [];
+  const completar = (r: Resultado) => ({ ...catalogo.find(v => v.id === r.id), ...r }) as Carro;
+  return [...(resultados.top_recommendations?.vehicles ?? []), ...(resultados.all_matches?.vehicles ?? [])]
+    .map(completar)
+    .filter((v, i, a) => a.findIndex(x => x.id === v.id) === i);
+}
+
+// La conversación, el aviso de IA y las preguntas para afinar viven en el panel de
+// conversación (Conversacion.tsx); las respuestas llegan de la página.
 export function ResultadosIA({
   resultados,
   consulta,
   ajustes = [],
   catalogo,
+  respuestas,
 }: {
   resultados: any;
   consulta: string;
   /** Mensajes con los que ajustó la búsqueda (Conversacion.tsx). */
   ajustes?: string[];
   catalogo: VehiculoTarjeta[];
-  onRefinar?: (q: string) => void;
+  respuestas: Respuestas;
 }) {
-  const completar = (r: Resultado) => ({ ...catalogo.find(v => v.id === r.id), ...r }) as Carro;
-  const todos: Carro[] = [...(resultados.top_recommendations?.vehicles ?? []), ...(resultados.all_matches?.vehicles ?? [])]
-    .map(completar)
-    .filter((v, i, a) => a.findIndex(x => x.id === v.id) === i);
+  const todos = carrosDeResultados(resultados, catalogo);
   // Objetiva ("con turbo"): no hay opinión, se muestran todos. Subjetiva: podio de la IA.
   const conPodio = resultados.query_type !== 'OBJECTIVE_FEATURE' && (resultados.top_recommendations?.vehicles?.length ?? 0) > 0;
 
-  const [respuestas, setRespuestas] = useState<Respuestas>({});
   const visibles = aplicar(todos, respuestas);
   // Un carro por familia, con la versión mejor ubicada (la que más encaja) al frente.
   const grupos = agruparVersiones(visibles);
@@ -140,19 +144,6 @@ export function ResultadosIA({
 
   return (
     <div className="space-y-14">
-      <div className="max-w-[640px]">
-        <BuscadorIA inicial={consulta} />
-        <AvisoIA className="mt-3" />
-      </div>
-      {resultados.aviso && <p className="rounded-[20px] bg-[#efe4f7] px-5 py-4 text-[15px]">{resultados.aviso}</p>}
-      <Afinador
-        todos={todos}
-        visibles={visibles}
-        orden={resultados.preguntas ?? []}
-        respuestas={respuestas}
-        onCambio={setRespuestas}
-      />
-      <AjustarBusqueda consulta={consulta} ajustes={ajustes} />
       {visibles.length === 0 && (
         <p className="rounded-[20px] bg-tarjeta px-5 py-4 text-[15px]" data-recorrido="sin-coincidencias">
           Con esas respuestas no queda ninguno. Quita una de arriba.

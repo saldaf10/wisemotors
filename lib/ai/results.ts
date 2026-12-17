@@ -47,13 +47,13 @@ export interface ProcessedResults {
   original_query: string;
   /** Aviso honesto para el comprador (p. ej. una marca que no tenemos). */
   aviso?: string;
-  /** En una conversación: lo que la IA entendió del último mensaje, para mostrárselo. */
+  /** Lo que la IA entendió (de la búsqueda o del último mensaje), como respuesta en la conversación. */
   entendido?: string;
 }
 
 export async function processResults(intent: CategorizedIntent): Promise<ProcessedResults> {
   const r = await conMarcasFaltantes(intent);
-  return intent.conversacion && intent.entendido ? { ...r, entendido: intent.entendido } : r;
+  return intent.entendido ? { ...r, entendido: intent.entendido } : r;
 }
 
 async function conMarcasFaltantes(intent: CategorizedIntent): Promise<ProcessedResults> {

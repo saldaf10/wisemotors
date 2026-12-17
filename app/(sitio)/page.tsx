@@ -1,20 +1,19 @@
 'use client';
 
-import { Suspense, useEffect, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { Suspense, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { HeroShowroom } from '@/components/home/HeroShowroom';
 import { BandaComparar, ComoFunciona, Destacados } from '@/components/home/Secciones';
 import type { VehiculoTarjeta } from '@/components/car/TarjetaCarro';
 import { AIResultsLoader } from '@/components/vehicles/AIResultsLoader';
-import { ResultadosIA } from '@/components/home/ResultadosIA';
-import { FilterButtons } from '@/components/landing/FilterButtons';
+import { carrosDeResultados, ResultadosIA } from '@/components/home/ResultadosIA';
+import { Afinador, aplicar, type Respuestas } from '@/components/home/Afinador';
 import { getAuthToken } from '@/lib/admin-fetch';
 import { sesionAnonima } from '@/lib/sesion-anonima';
 import { guardarBusqueda, leerBusquedaGuardada, MAX_AJUSTES } from '@/lib/busqueda-guardada';
-import { AjustarBusqueda, HiloConversacion } from '@/components/home/Conversacion';
+import { claveConversacion, PanelConversacion } from '@/components/home/Conversacion';
 
 function Inicio() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const query = searchParams.get('q') || '';
   // Mensajes con los que ajustó la búsqueda, en orden (?a=…&a=…): ver Conversacion.tsx.
@@ -24,6 +23,8 @@ function Inicio() {
   const [total, setTotal] = useState(0);
   const [cargandoIA, setCargandoIA] = useState(false);
   const [resultados, setResultados] = useState<any[] | null>(null);
+  // Respuestas a las preguntas de un toque: se contestan en la conversación y filtran los resultados.
+  const [respuestas, setRespuestas] = useState<Respuestas>({});
 
   useEffect(() => {
     fetch('/api/vehicles?limit=200')
@@ -41,7 +42,8 @@ function Inicio() {
       return;
     }
     const ajustes: string[] = JSON.parse(claveAjustes);
-    const clave = [query, ...ajustes].join(' · ');
+    const clave = claveConversacion(query, ajustes);
+    setRespuestas({});
     // Ya buscada en esta pestaña (p. ej. al volver de un carro): sale al instante y sin gastar tokens.
     const guardada = leerBusquedaGuardada<any>(clave);
     if (guardada) {
@@ -75,7 +77,8 @@ function Inicio() {
 
   const hayResultados =
     resultados && (Array.isArray(resultados) ? resultados.length > 0 : (resultados as any).total_matches > 0);
-  const irA = (q: string) => router.push(`/?q=${encodeURIComponent(q)}#resultados`);
+  const todos = useMemo(() => carrosDeResultados(resultados, vehiculos), [resultados, vehiculos]);
+  const visibles = aplicar(todos, respuestas);
 
   return (
     <>
@@ -83,15 +86,27 @@ function Inicio() {
 
       {query && (
         <section id="resultados" className="scroll-mt-24 border-b border-linea">
-          <div className="mx-auto max-w-[1440px] px-5 py-16 md:px-8">
-            <p className="t-meta text-tinta-2">(Tu búsqueda)</p>
-            <h2 className="t-titulo mt-3 max-w-[22ch] text-[36px] md:text-[52px]">“{query}”</h2>
-            <HiloConversacion
+          <div className="mx-auto max-w-[1440px] px-5 py-12 md:px-8 md:py-16">
+            {/* Un solo lugar para hablar con la IA: mensajes, respuestas, preguntas de un toque y la caja de texto. */}
+            <PanelConversacion
               consulta={query}
               ajustes={ajustesUrl}
-              entendido={!cargandoIA && resultados && !Array.isArray(resultados) ? (resultados as any).entendido : undefined}
+              cargando={cargandoIA}
+              resultados={resultados}
+              afinador={
+                hayResultados ? (
+                  <Afinador
+                    enConversacion
+                    todos={todos}
+                    visibles={visibles}
+                    orden={(resultados as any)?.preguntas ?? []}
+                    respuestas={respuestas}
+                    onCambio={setRespuestas}
+                  />
+                ) : null
+              }
             />
-            <div className="mt-10">
+            <div className="mt-12">
               {cargandoIA && (
                 <div data-recorrido="cargando">
                   <AIResultsLoader />
@@ -104,19 +119,8 @@ function Inicio() {
                   consulta={query}
                   ajustes={ajustesUrl}
                   catalogo={vehiculos}
+                  respuestas={respuestas}
                 />
-              )}
-              {!cargandoIA && resultados && !hayResultados && (
-                <div className="rounded-[28px] bg-tarjeta p-6 md:p-10" data-recorrido="sin-resultados">
-                  <p className="text-[22px] font-semibold tracking-[-0.03em]">No encontramos carros con esa combinación.</p>
-                  <p className="mt-2 text-tinta-2">Prueba con menos condiciones o usa una de estas opciones.</p>
-                  <div className="mt-6">
-                    <FilterButtons currentQuery={query} onFilterClick={irA} />
-                  </div>
-                  <div className="mt-6">
-                    <AjustarBusqueda consulta={query} ajustes={ajustesUrl} />
-                  </div>
-                </div>
               )}
             </div>
           </div>
