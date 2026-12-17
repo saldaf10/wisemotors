@@ -345,12 +345,12 @@ export function BandaComparar({ vehiculos }: { vehiculos: VehiculoTarjeta[] }) {
   ];
 
   return (
-    <section className="banda-muesca relative mt-20 bg-showroom text-white md:mt-36">
+    <section className="banda-muesca relative -mb-16 mt-20 bg-showroom text-white md:-mb-24 md:mt-36">
       <div ref={ref} data-visto={visto} className="mx-auto max-w-[1440px] px-5 pb-16 pt-20 md:px-8 md:pb-24 md:pt-32">
         <div className="grid gap-8 md:gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <h2 className="t-titulo text-[36px] md:text-[64px]">
-              Ponlos frente a frente. <span className="text-white/40">Sin letra menuda.</span>
+              Compáralos.
             </h2>
             <p className="mt-4 max-w-[40ch] text-[15px] leading-relaxed text-white/60 md:mt-6">
               <span className="md:hidden">Guarda los que te gusten y compáralos dato por dato.</span>
