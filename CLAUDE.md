@@ -496,6 +496,12 @@ cobertura, migración, seeds, motor de cohortes.
   que la pestaña activa se vea. `BotonCercania` baja de renglón con textos largos. Si la búsqueda
   falla (servidor o base caídos), la conversación dice "algo falló" con "Intentar de nuevo", no
   "no encontré carros".
+  Inicio en celular más liviano (17-dic-2026, pedido del usuario: "muy sobrecargado"; SOLO < md, en
+  computador igual): 6,4 → 3,5 pantallas. Portada = titular + buscador + botones (sin carro rotando ni
+  "Explorar catálogo"); "Cómo funciona" = los 3 pasos en lista, sin la demostración (tenía un buscador
+  de mentira igual al real); "En el catálogo" con filtros en una fila que se desliza, 4 tarjetas y
+  "Ver los N carros" abajo; "Frente a frente" con 3 datos y texto corto. El catálogo se ofrece 2 veces,
+  no 4.
 - **Búsqueda con IA guardada:** `lib/busqueda-guardada.ts`. En el navegador (sessionStorage, 30 min,
   12 búsquedas): al volver de un carro los resultados salen al instante sin llamar a Claude. En el
   servidor (memoria de la instancia, 15 min): la misma búsqueda de otra persona no vuelve a gastar

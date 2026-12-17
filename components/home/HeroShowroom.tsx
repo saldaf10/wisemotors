@@ -102,8 +102,9 @@ export function HeroShowroom({ consulta }: { consulta: string }) {
           </div>
         </div>
 
-        {/* Escenario del carro */}
-        <div className="relative h-[74vw] max-h-[520px] lg:col-span-2 lg:row-start-1 lg:h-auto lg:max-h-none">
+        {/* Escenario del carro. En celular no va (17-dic-2026): la primera pantalla es solo
+            titular + buscador, sin nada que compita con escribir. */}
+        <div className="relative hidden h-[74vw] md:block max-h-[520px] lg:col-span-2 lg:row-start-1 lg:h-auto lg:max-h-none">
           {/* Piso del showroom: el vacío bajo el carro se vuelve escenario */}
           <div
             aria-hidden
@@ -142,7 +143,7 @@ export function HeroShowroom({ consulta }: { consulta: string }) {
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-4 pb-10 pt-6 lg:col-start-2 lg:row-start-2 lg:self-end lg:pb-12">
+        <div className="hidden items-center justify-between gap-4 pb-10 pt-6 md:flex lg:col-start-2 lg:row-start-2 lg:self-end lg:pb-12">
           <div className="flex items-center gap-3">
             {VITRINA.map((it, k) => (
               <button

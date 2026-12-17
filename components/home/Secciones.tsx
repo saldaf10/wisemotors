@@ -176,14 +176,30 @@ export function ComoFunciona() {
   };
 
   return (
-    <section className="mx-auto max-w-[1440px] px-5 py-24 md:px-8 md:py-32">
+    <section className="mx-auto max-w-[1440px] px-5 py-16 md:px-8 md:py-32">
       <Reveal>
-        <h2 className="t-titulo max-w-[20ch] text-[44px] md:text-[84px]">
+        <h2 className="t-titulo max-w-[20ch] text-[34px] md:text-[84px]">
           <span className="text-tinta-2/50">Escríbelo como se lo dirías a un amigo.</span> La parte técnica corre por nuestra cuenta.
         </h2>
       </Reveal>
 
-      <div ref={ref} className="mt-14 grid gap-8 md:grid-cols-12">
+      {/* Celular (17-dic-2026): solo los tres pasos, cortos. La demostración tenía un buscador
+          de mentira igual al de verdad y la gente no sabía cuál usar. */}
+      <ol className="mt-8 space-y-5 md:hidden">
+        {PASOS.map((p, i) => (
+          <li key={p.titulo} className="flex items-start gap-4">
+            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-wise text-[13px] font-semibold text-white">
+              {i + 1}
+            </span>
+            <div>
+              <h3 className="text-[19px] font-semibold tracking-[-0.03em]">{p.titulo}</h3>
+              <p className="mt-1 text-[15px] leading-relaxed text-tinta-2">{p.texto}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <div ref={ref} className="mt-14 hidden gap-8 md:grid md:grid-cols-12">
         <div className="estudio relative min-h-[360px] overflow-hidden rounded-[32px] md:col-span-7 md:min-h-[440px]">
           <div key={paso} className="sube absolute inset-0">
             {paso === 0 && <DemoEscribe activo={visto} />}
@@ -261,23 +277,25 @@ export function Destacados({ vehiculos, total }: { vehiculos: VehiculoTarjeta[];
   return (
     <section className="mx-auto max-w-[1440px] px-5 md:px-8">
       <div className="flex flex-wrap items-end justify-between gap-6">
-        <h2 className="t-titulo text-[44px] md:text-[64px]">
+        <h2 className="t-titulo text-[36px] md:text-[64px]">
           En el catálogo <span className="t-ligero text-tinta-2/50">({total})</span>
         </h2>
-        <div className="flex flex-wrap items-center gap-2">
+        {/* En celular, una sola fila que se desliza de lado (en dos renglones ocupaba media pantalla). */}
+        <div className="-mx-5 flex w-[calc(100%+40px)] items-center gap-2 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:w-auto md:flex-wrap md:overflow-visible md:px-0">
           {FILTROS.map((f, i) => (
-            <button key={f.texto} onClick={() => setFiltro(i)} className="pastilla h-10 px-4" data-activa={filtro === i}>
+            <button key={f.texto} onClick={() => setFiltro(i)} className="pastilla h-10 shrink-0 px-4" data-activa={filtro === i}>
               {f.texto}
             </button>
           ))}
-          <Link href="/vehicles" className="pastilla pastilla--wise h-10 px-4">
+          <Link href="/vehicles" className="pastilla pastilla--wise h-10 px-4 max-md:!hidden">
             Ver todo <ArrowUpRight className="h-4 w-4" />
           </Link>
         </div>
       </div>
 
       {/* De a dos también en celular, como el catálogo (antes, uno por pantalla: seis pantallas de carros). */}
-      <div key={filtro} className="mt-8 grid grid-cols-2 gap-2 md:mt-10 md:gap-5 xl:grid-cols-3">
+      {/* En celular, 4 tarjetas (dos filas) y abajo el botón al catálogo. */}
+      <div key={filtro} className="mt-6 grid grid-cols-2 gap-2 md:mt-10 md:gap-5 xl:grid-cols-3 max-md:[&>*:nth-child(n+5)]:!hidden">
         {lista.map((v, i) => (
           <TarjetaCarro key={v.id} vehiculo={v} indice={i} compacta detallada />
         ))}
@@ -287,6 +305,9 @@ export function Destacados({ vehiculos, total }: { vehiculos: VehiculoTarjeta[];
           </p>
         )}
       </div>
+      <Link href="/vehicles" className="pastilla pastilla--tinta mt-5 !h-12 w-full justify-center md:!hidden">
+        Ver los {total} carros <ArrowUpRight className="h-4 w-4" />
+      </Link>
     </section>
   );
 }
@@ -324,17 +345,20 @@ export function BandaComparar({ vehiculos }: { vehiculos: VehiculoTarjeta[] }) {
   ];
 
   return (
-    <section className="banda-muesca relative mt-28 bg-showroom text-white md:mt-36">
-      <div ref={ref} data-visto={visto} className="mx-auto max-w-[1440px] px-5 pb-24 pt-28 md:px-8 md:pt-32">
-        <div className="grid gap-12 lg:grid-cols-12">
+    <section className="banda-muesca relative mt-20 bg-showroom text-white md:mt-36">
+      <div ref={ref} data-visto={visto} className="mx-auto max-w-[1440px] px-5 pb-16 pt-20 md:px-8 md:pb-24 md:pt-32">
+        <div className="grid gap-8 md:gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <h2 className="t-titulo text-[44px] md:text-[64px]">
+            <h2 className="t-titulo text-[36px] md:text-[64px]">
               Ponlos frente a frente. <span className="text-white/40">Sin letra menuda.</span>
             </h2>
-            <p className="mt-6 max-w-[40ch] text-[15px] leading-relaxed text-white/60">
-              Guarda los que te gusten y compáralos dato por dato. Cuando un dato no aplica o nos falta, te lo decimos.
+            <p className="mt-4 max-w-[40ch] text-[15px] leading-relaxed text-white/60 md:mt-6">
+              <span className="md:hidden">Guarda los que te gusten y compáralos dato por dato.</span>
+              <span className="hidden md:inline">
+                Guarda los que te gusten y compáralos dato por dato. Cuando un dato no aplica o nos falta, te lo decimos.
+              </span>
             </p>
-            <Link href="/compare" className="cta-corte mt-10">
+            <Link href="/compare" className="cta-corte mt-7 md:mt-10">
               Comparar ahora <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>
@@ -354,7 +378,8 @@ export function BandaComparar({ vehiculos }: { vehiculos: VehiculoTarjeta[] }) {
               </span>
             </div>
 
-            <div className="mt-10 space-y-5">
+            {/* En celular, 3 datos (precio y dos más). */}
+            <div className="mt-8 space-y-5 md:mt-10 max-md:[&>*:nth-child(n+4)]:!hidden">
               {filas.map((f, i) => {
                 const max = Math.max(f.va, f.vb);
                 const gana = f.menor ? (f.va <= f.vb ? 'a' : 'b') : f.va >= f.vb ? 'a' : 'b';
