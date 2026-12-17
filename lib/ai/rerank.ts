@@ -88,7 +88,8 @@ ${JSON.stringify(compactCandidates)}`;
     const result = await pedirJson({
       schema: RerankSchema,
       modelo: 'haiku',
-      maxTokens: 2500,
+      esfuerzo: 'low',
+      maxTokens: 8000,
       system: systemPrompt,
       prompt: userPrompt,
     });

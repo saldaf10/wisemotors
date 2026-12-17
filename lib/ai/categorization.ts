@@ -150,7 +150,7 @@ Opciones que existen en el catálogo:
 Nunca conviertas una cualidad en filtro: "familiar" no es carrocería, "económico" no es combustible.`;
 
   try {
-    const r = await pedirJson({ schema: ClasificacionSchema, modelo: 'haiku', maxTokens: 800, system, prompt });
+    const r = await pedirJson({ schema: ClasificacionSchema, modelo: 'haiku', esfuerzo: 'low', maxTokens: 4000, system, prompt });
     const rango = (min: number | null, max: number | null) =>
       min == null && max == null ? undefined : { ...(min != null ? { min } : {}), ...(max != null ? { max } : {}) };
     // "Camioneta" en Colombia es SUV; solo es pickup si habla de platón, carga o trabajo.

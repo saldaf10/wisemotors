@@ -21,7 +21,9 @@ import type { z } from 'zod/v4';
 // va en Haiku (veredicto del comparador, leer páginas, datos DEMO).
 export const MODELOS = {
   sonnet: 'claude-sonnet-5',
-  haiku: 'claude-haiku-4-5',
+  // Haiku 5.5 (dic-2026): mejor y ~10 veces más barato que el 4.5. Piensa siempre un poco antes de
+  // responder (cuenta dentro de max_tokens): por eso `esfuerzo` y topes holgados en cada llamada.
+  haiku: 'claude-haiku-5-5',
 } as const;
 export type Modelo = keyof typeof MODELOS;
 
@@ -54,6 +56,8 @@ export function explicarErrorClaude(err: unknown): string {
   }
   if (/invalid x-api-key|authentication_error/i.test(msg))
     return 'La clave ANTHROPIC_API_KEY no es válida. Revísala en Vercel.';
+  if (/not_found_error|\b404\b/i.test(msg))
+    return 'Anthropic no encontró el modelo o el workspace. Si cambiaste la clave, borra ANTHROPIC_WORKSPACE_ID en Vercel (era de la cuenta anterior).';
   if (/overloaded|529/i.test(msg)) return 'Claude está saturado en este momento. Intenta de nuevo en unos minutos.';
   if (/rate_limit|429/i.test(msg))
     return 'Demasiadas solicitudes a Claude seguidas. Espera un minuto y vuelve a intentar.';
@@ -74,6 +78,8 @@ export async function pedirJson<T extends z.ZodType>(opts: {
   maxTokens?: number;
   /** Sonnet por defecto; Haiku solo para tareas no críticas. */
   modelo?: Modelo;
+  /** Cuánto piensa antes de responder. Haiku 5.5 usa "medium" si no se dice; para clasificar y ordenar basta "low". */
+  esfuerzo?: 'low' | 'medium' | 'high';
   /** Para cancelar la llamada (y dejar de pagarla) si se acaba el tiempo. */
   signal?: AbortSignal;
   /** Tope de esta llamada (por defecto el del cliente: 120 s) y reintentos (1). */
@@ -87,7 +93,7 @@ export async function pedirJson<T extends z.ZodType>(opts: {
       max_tokens: opts.maxTokens ?? 8000,
       ...(opts.system ? { system: opts.system } : {}),
       messages: [{ role: 'user', content: opts.prompt }],
-      output_config: { format: betaZodOutputFormat(opts.schema) },
+      output_config: { format: betaZodOutputFormat(opts.schema), ...(opts.esfuerzo ? { effort: opts.esfuerzo } : {}) },
     }, {
       ...(opts.signal ? { signal: opts.signal } : {}),
       ...(opts.timeoutMs ? { timeout: opts.timeoutMs } : {}),

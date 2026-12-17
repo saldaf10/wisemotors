@@ -452,7 +452,8 @@ cobertura, migración, seeds, motor de cohortes.
   de un workspace), `CLOUDINARY_*`, `NEXT_PUBLIC_APP_URL`.
 - **Modelos (decisión del equipo, costo): NUNCA Opus.** Sonnet (`claude-sonnet-5`) SOLO en la ingesta
   (extracción, búsqueda de fuentes, identidad, precio). Todo el resto del producto en Haiku
-  (`claude-haiku-4-5`): veredicto del comparador, leer páginas con web_fetch, datos DEMO.
+  (`claude-haiku-5-5` desde el 17-dic-2026; antes 4.5. Piensa antes de responder: `esfuerzo` 'low' en
+  clasificar y ordenar la búsqueda, 'medium' en el veredicto, y `maxTokens` holgados porque el pensamiento cuenta): veredicto del comparador, leer páginas con web_fetch, datos DEMO.
   Toda la IA es Anthropic; OpenAI se eliminó del proyecto (sep-2026). Todo pasa por
   `MODELOS` en `lib/ai/claude.ts`. Ingesta: máx 4 fuentes, 25k caracteres por página, 3 búsquedas.
   No correr pruebas que gasten la clave de producción sin permiso del equipo.
