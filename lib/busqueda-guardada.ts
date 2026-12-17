@@ -3,6 +3,17 @@
 // instante y no se gastan tokens). En el servidor: memoria de la instancia, para cuando
 // varias personas buscan lo mismo (los botones "Para la familia", "Que gaste poco"…).
 
+/** Conversación con la búsqueda: máximo de mensajes de ajuste, y de letras por mensaje. */
+export const MAX_AJUSTES = 6;
+export const MAX_LETRAS_AJUSTE = 200;
+
+/** URL de una búsqueda con sus ajustes: /?q=…&a=…&a=… (cada ajuste, en orden). */
+export function urlBusqueda(consulta: string, ajustes: string[] = []): string {
+  const p = new URLSearchParams({ q: consulta });
+  ajustes.forEach(a => p.append('a', a));
+  return `/?${p.toString()}#resultados`;
+}
+
 /** Misma búsqueda aunque cambien mayúsculas, tildes o espacios. */
 export function claveBusqueda(texto: string): string {
   return texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();

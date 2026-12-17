@@ -40,7 +40,8 @@ const PROFILES: Record<string, { labelEs: string; weights: ProfileWeights }> = {
   },
   finca: {
     labelEs: 'para finca y destapado',
-    weights: { offroad_score: 1.0, ground_clearance_norm: 0.5, potholes_score: 0.5 },
+    // Terreno malo: alto, 4x4 y de gasolina o diésel (dic-2026).
+    weights: { offroad_score: 1.0, ground_clearance_norm: 0.8, traccion_norm: 0.8, combustible_campo_norm: 0.8 },
   },
   economia: {
     labelEs: 'económico de mantener',
@@ -97,7 +98,7 @@ const DEFAULT_WEIGHTS: ProfileWeights = {
 const KEYWORDS: Record<string, RegExp> = {
   palmas: /\b(palmas|subid[ao]|pendiente|loma|monta[ñn]a|empinad|subir)/,
   huecos: /\b(hueco|calles? mal|v[ií]as? mal|destapad|resistente)/,
-  finca: /\b(finca|trocha|4x4|todo\s?terreno|campo|vereda|barro)/,
+  finca: /\b(finca|trocha|4x4|todo\s?terreno|campo|vereda|barro|rural|potrero|lodo|destapad)/,
   // "que no gaste mucho", "gastar poco", "cuidar el bolsillo": así lo dice la gente.
   economia: /\b(econ[oó]mic|barat|ahorr|consum|rendidor|gast[aeo]|eficien|presupuest|bolsillo|plata)/,
   familia: /\b(famili|ni[ñn]o|hij[oa]|beb[eé]|espaci|ba[uú]l|puestos|asientos|mascota|perr[oa]|gat[oa])/,

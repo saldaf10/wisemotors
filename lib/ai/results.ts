@@ -47,9 +47,16 @@ export interface ProcessedResults {
   original_query: string;
   /** Aviso honesto para el comprador (p. ej. una marca que no tenemos). */
   aviso?: string;
+  /** En una conversación: lo que la IA entendió del último mensaje, para mostrárselo. */
+  entendido?: string;
 }
 
 export async function processResults(intent: CategorizedIntent): Promise<ProcessedResults> {
+  const r = await conMarcasFaltantes(intent);
+  return intent.conversacion && intent.entendido ? { ...r, entendido: intent.entendido } : r;
+}
+
+async function conMarcasFaltantes(intent: CategorizedIntent): Promise<ProcessedResults> {
   const faltan = intent.missing_brands ?? [];
   if (faltan.length === 0) return procesar(intent);
   // Marca que no tenemos: se dice una vez, arriba, y se muestran los más cercanos
@@ -186,7 +193,17 @@ async function procesar(intent: CategorizedIntent): Promise<ProcessedResults> {
   let ordenados: any[] = [];
   let preguntasIA: Dimension[] | null = null;
   if (cands.length > 0) {
-    const { ranked } = scoreCandidates(cands, `${intent.original_query} ${intent.subjective_context ?? ''}`);
+    // En una conversación ("ya no para la finca, mejor ciudad") manda lo que la IA
+    // consolidó: el texto completo arrastra palabras que el comprador ya descartó.
+    const textoPerfil = intent.conversacion
+      ? intent.subjective_context || intent.original_query
+      : `${intent.original_query} ${intent.subjective_context ?? ''}`;
+    const { ranked: base, profile } = scoreCandidates(cands, textoPerfil);
+    // Finca: los eléctricos van al final, salvo que el comprador haya pedido eléctrico.
+    const ranked =
+      profile.activeProfiles.includes('finca') && !intent.objective_filters?.fuel_types?.length
+        ? [...base.filter(c => !/el[eé]ctric/i.test(c.fuelType)), ...base.filter(c => /el[eé]ctric/i.test(c.fuelType))]
+        : base;
     const { recs, preguntas } = await rerankWithLLM(ranked, contextoTexto, intent.original_query);
     preguntasIA = preguntas;
     const vistos = new Set(recs.map(r => r.vehicle.id));

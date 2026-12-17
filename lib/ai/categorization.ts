@@ -43,6 +43,10 @@ export const CategorizedIntentSchema = z.object({
   reasoning: z.string().optional(),
   /** Marcas que pidió y no están en el catálogo ("Ferrari"): se avisan, no se filtran. */
   missing_brands: z.array(z.string()).optional(),
+  /** La búsqueda trae mensajes de ajuste después de la inicial (conversación). */
+  conversacion: z.boolean().optional(),
+  /** Respuesta corta de la IA al comprador: qué va a buscar ahora. */
+  entendido: z.string().optional(),
 });
 
 export type CategorizedIntent = z.infer<typeof CategorizedIntentSchema>;
@@ -99,7 +103,20 @@ const ClasificacionSchema = zv4.object({
   price_max: zv4.number().nullable().describe('En pesos colombianos; solo si dio una cifra'),
   subjective_context: zv4.string().describe('Lo cualitativo que pidió: "barato", "para la finca", "familiar", "que gaste poco"… Vacío si no hay.'),
   reasoning: zv4.string().describe('Una frase'),
+  entendido: zv4
+    .string()
+    .describe('Al comprador, tuteando, máx. 22 palabras: qué vas a buscar ahora. Ej.: "Listo: SUV automáticas de gasolina con 4x4, de menos de 150 millones."'),
 });
+
+export { MAX_AJUSTES, MAX_LETRAS_AJUSTE } from '@/lib/busqueda-guardada';
+
+/** Lo que lee la IA: la búsqueda sola o, si hay ajustes, la conversación en orden. */
+export function textoConversacion(prompt: string, ajustes: string[] = []): string {
+  if (!ajustes.length) return prompt;
+  return `Búsqueda inicial: "${prompt}"
+Mensajes que escribió después, en orden:
+${ajustes.map((a, i) => `${i + 1}. "${a}"`).join('\n')}`;
+}
 
 /** Escribe cada valor como está en la base (mayúsculas y tildes), si existe. */
 function canonico(valores: string[], opciones: string[]) {
@@ -123,7 +140,8 @@ function sinIA(prompt: string, reasoning: string): CategorizedIntent {
   };
 }
 
-export async function categorizeQuery(prompt: string): Promise<CategorizedIntent> {
+export async function categorizeQuery(inicial: string, ajustes: string[] = []): Promise<CategorizedIntent> {
+  const prompt = textoConversacion(inicial, ajustes);
   if (!process.env.ANTHROPIC_API_KEY) return sinIA(prompt, 'Sin ANTHROPIC_API_KEY: orden determinístico');
 
   const clave = prompt.trim().toLowerCase();
@@ -147,7 +165,10 @@ Opciones que existen en el catálogo:
    - Equipamiento medible ("4x4", "turbo", "techo panorámico", "cámara 360") → features.
 2. SUBJETIVO: las cualidades ("que no gaste mucho", "para la familia", "rápido", "pa la finca", "de lujo", "para subir a Las Palmas") → subjective_context, en las palabras del comprador.
 3. query_type: OBJECTIVE_FEATURE si solo hay filtros ("Toyota Hilux diésel 2026"); SUBJECTIVE_PREFERENCE si solo hay cualidades ("un carro bueno pa la finca"); HYBRID si hay ambos ("una SUV que no gaste mucho", "Toyota barato").
-Nunca conviertas una cualidad en filtro: "familiar" no es carrocería, "económico" no es combustible.`;
+Nunca conviertas una cualidad en filtro: "familiar" no es carrocería, "económico" no es combustible.
+4. FINCA, vereda, trocha, campo o destapado: el terreno es malo. Sin volverlo filtro (salvo que lo pida), escribe en subjective_context que necesita ser alto, con 4x4 o AWD y de gasolina o diésel (un eléctrico no conviene para finca).
+5. CONVERSACIÓN: a veces llega la búsqueda inicial y después mensajes para ajustarla. Combínalos en UNA búsqueda actual: los filtros y subjective_context describen cómo queda TODO al final. Lo que no tocó sigue igual; si un mensaje contradice algo anterior, manda el más reciente ("mejor de gasolina" reemplaza "eléctrico"; "sin importar la marca" borra la marca; "más barato" sin cifra va a subjective_context; "que no sea X" quita X de los filtros). subjective_context repite TODAS las cualidades vigentes, también las de la búsqueda inicial, y no las que descartó.
+entendido: le confirmas al comprador, en una frase, qué vas a buscar ahora.`;
 
   try {
     const r = await pedirJson({ schema: ClasificacionSchema, modelo: 'haiku', esfuerzo: 'low', maxTokens: 4000, system, prompt });
@@ -179,6 +200,8 @@ Nunca conviertas una cualidad en filtro: "familiar" no es carrocería, "económi
       missing_brands: r.missing_brands.filter(m => !db.brands.some(b => b.toLowerCase() === m.toLowerCase())),
       original_query: prompt,
       reasoning: r.reasoning,
+      conversacion: ajustes.length > 0,
+      entendido: r.entendido || undefined,
     };
     cache.set(clave, { hasta: Date.now() + UNA_HORA, valor });
     return valor;

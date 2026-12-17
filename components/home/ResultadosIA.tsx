@@ -22,6 +22,7 @@ import { Afinador, aplicar, type Carro, type Respuestas } from '@/components/hom
 import { CarRender } from '@/components/car/CarRender';
 import { TarjetaCarro, type VehiculoTarjeta } from '@/components/car/TarjetaCarro';
 import { BuscadorIA } from '@/components/home/BuscadorIA';
+import { AjustarBusqueda } from '@/components/home/Conversacion';
 import { CalificarIA } from '@/components/ui/CalificarIA';
 import { datosClave, millones, palabraGigante, tresDatos } from '@/lib/vehiculo-datos';
 import { AvisoIA } from '@/components/ui/AvisoIA';
@@ -107,10 +108,13 @@ interface Resultado {
 export function ResultadosIA({
   resultados,
   consulta,
+  ajustes = [],
   catalogo,
 }: {
   resultados: any;
   consulta: string;
+  /** Mensajes con los que ajustó la búsqueda (Conversacion.tsx). */
+  ajustes?: string[];
   catalogo: VehiculoTarjeta[];
   onRefinar?: (q: string) => void;
 }) {
@@ -148,6 +152,7 @@ export function ResultadosIA({
         respuestas={respuestas}
         onCambio={setRespuestas}
       />
+      <AjustarBusqueda consulta={consulta} ajustes={ajustes} />
       {visibles.length === 0 && (
         <p className="rounded-[20px] bg-tarjeta px-5 py-4 text-[15px]" data-recorrido="sin-coincidencias">
           Con esas respuestas no queda ninguno. Quita una de arriba.
@@ -302,7 +307,7 @@ export function ResultadosIA({
       {todos.length > 0 && (
         <CalificarIA
           tipo="busqueda"
-          clave={consulta}
+          clave={[consulta, ...ajustes].join(' · ')}
           pregunta={podio.length ? '¿Te sirvieron estas recomendaciones?' : '¿Encontraste lo que buscabas?'}
           detalle={{
             tipoConsulta: resultados.query_type,

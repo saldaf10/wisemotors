@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { categorizeQuery } from '@/lib/ai/categorization';
+import { categorizeQuery, MAX_AJUSTES, MAX_LETRAS_AJUSTE } from '@/lib/ai/categorization';
 import { processResults } from '@/lib/ai/results';
 import { registrarBusqueda } from '@/lib/demanda-servidor';
 import { verifyToken } from '@/lib/auth';
@@ -25,18 +25,24 @@ function conCuenta(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const { prompt, sesion } = await request.json();
+    const { prompt, sesion, ajustes: crudos } = await request.json();
     
     if (!prompt || typeof prompt !== 'string') {
       return NextResponse.json({ error: 'Prompt inválido' }, { status: 400 });
     }
+    // Conversación: mensajes con los que el comprador ajusta la búsqueda, en orden.
+    const ajustes: string[] = (Array.isArray(crudos) ? crudos : [])
+      .filter((a: unknown): a is string => typeof a === 'string' && a.trim().length > 0)
+      .map((a: string) => a.trim().slice(0, MAX_LETRAS_AJUSTE))
+      .slice(-MAX_AJUSTES);
+    const clave = [prompt, ...ajustes].join(' · ');
 
-    const guardada = yaBuscadas.leer(prompt);
+    const guardada = yaBuscadas.leer(clave);
     // STEP 1: Categorize the query (subjective vs objective vs hybrid)
-    const categorizedIntent = guardada?.intencion ?? (await categorizeQuery(prompt));
+    const categorizedIntent = guardada?.intencion ?? (await categorizeQuery(prompt, ajustes));
     
     // DEBUG: Log what the AI categorized
-    console.log(`[AI Recommendations] Query: "${prompt}"`);
+    console.log(`[AI Recommendations] Query: "${clave}"`);
     console.log(`[AI Recommendations] Query type: ${categorizedIntent.query_type}`);
     console.log(`[AI Recommendations] Confidence: ${categorizedIntent.confidence}`);
     console.log(`[AI Recommendations] Objective filters:`, JSON.stringify(categorizedIntent.objective_filters, null, 2));
@@ -44,7 +50,7 @@ export async function POST(request: NextRequest) {
     
     // STEP 2: Process results based on query type
     const processedResults = guardada?.resultados ?? (await processResults(categorizedIntent));
-    if (!guardada) yaBuscadas.guardar(prompt, { intencion: categorizedIntent, resultados: processedResults });
+    if (!guardada) yaBuscadas.guardar(clave, { intencion: categorizedIntent, resultados: processedResults });
     
     // Demanda: se guarda qué quería la persona (agrupado por intención) para
     // los informes. Sin nombre ni IP; la ciudad es la que estima Vercel.
@@ -52,7 +58,7 @@ export async function POST(request: NextRequest) {
       .map((v: any) => v?.id)
       .filter(Boolean);
     const ciudad = request.headers.get('x-vercel-ip-city');
-    await registrarBusqueda(prompt, categorizedIntent, { total: processedResults.total_matches, mostrados: primeros }, {
+    await registrarBusqueda(clave, categorizedIntent, { total: processedResults.total_matches, mostrados: primeros }, {
       sesion: typeof sesion === 'string' && /^[a-z0-9-]{8,64}$/i.test(sesion) ? sesion : null,
       ciudad: ciudad ? decodeURIComponent(ciudad) : null,
       conCuenta: conCuenta(request),

@@ -492,4 +492,12 @@ cobertura, migración, seeds, motor de cohortes.
   12 búsquedas): al volver de un carro los resultados salen al instante sin llamar a Claude. En el
   servidor (memoria de la instancia, 15 min): la misma búsqueda de otra persona no vuelve a gastar
   tokens; la demanda se sigue registrando. Misma búsqueda = igual sin mayúsculas, tildes ni espacios.
+- **Conversación con la búsqueda (dic-2026):** `components/home/Conversacion.tsx`. Además de las
+  preguntas de un toque, "¿Le cambiamos algo?" ajusta con un mensaje. Los mensajes viajan en la URL
+  (`?q=…&a=…&a=…`, máx. 6 de 200 letras) y `categorizeQuery(inicial, ajustes)` lee la conversación
+  entera (lo último manda). La IA devuelve `entendido` (una frase que se le muestra). Cada paso se
+  guarda como búsqueda aparte (clave `q · a1 · a2`), así quitar un mensaje no gasta tokens.
+- **Finca, vereda, trocha, campo, destapado:** terreno malo. El perfil `finca` pesa altura, 4x4
+  (`traccion_norm`) y combustible (`combustible_campo_norm`: gasolina o diésel > híbrido > eléctrico);
+  los eléctricos van al final salvo que pida eléctrico, y la IA lo dice con honestidad.
 
