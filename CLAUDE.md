@@ -388,6 +388,12 @@ cobertura, migración, seeds, motor de cohortes.
   Tailwind y pisan utilidades como `h-9`/`px-2`/`hidden`; para cambiarlas hay que usar `!`.
 - Comparar en celular (12-nov-2026): Radiografía de a dos tarjetas, "Pregunta por pregunta"
   con 3-4 carros en cuadrícula 2×2 (desde md, una fila por carro), prueba de ruta de a dos.
+- Catálogo, filtros de escritorio (17-dic-2026): el panel es más alto que la pantalla, así que tiene
+  scroll propio (`max-h` + `overflow-y-auto`, clase `.filtros-scroll`); si no, las marcas nunca se
+  alcanzaban. Al cambiar un filtro, si los resultados quedaron arriba, la página sube a ellos.
+- Fotos volteadas a mano (17-dic-2026): la 3/4 delantera de HB20, HB20S y Grand i10 miraba al otro
+  lado; se volteó la PNG ya recortada, se enderezaron placa y logo y se subió como foto nueva a
+  Cloudinary (sin volver a quitar el fondo). HB20 y HB20S son versiones (`familia` = "HB20").
 - Catálogo en celular: de a dos con `TarjetaCarro compacta detallada` (año · combustible ·
   carrocería y los tres datos en lista, corazón sobre la foto); desde `xl` la compacta muestra la
   cabecera completa, así que en escritorio se ve igual. Series (`lib/palette.ts`): el 4.º color

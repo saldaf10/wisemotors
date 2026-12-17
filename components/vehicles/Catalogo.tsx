@@ -10,7 +10,7 @@
 // histograma. Si el catálogo crece más, estos filtros pasan a la API.
 // ============================================================================
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDownUp, Search, SlidersHorizontal, X } from 'lucide-react';
 import { TarjetaCarro, type VehiculoTarjeta } from '@/components/car/TarjetaCarro';
 import { millones } from '@/lib/vehiculo-datos';
@@ -63,6 +63,20 @@ export function Catalogo({ vehiculos }: { vehiculos: VehiculoTarjeta[] }) {
     if (orden === 'marca') out.sort((a, b) => `${a.brand}${a.model}`.localeCompare(`${b.brand}${b.model}`, 'es'));
     return out;
   }, [vehiculos, texto, combustibles, carrocerias, marcas, rango, orden]);
+
+  // Al cambiar un filtro la lista se achica: si la persona estaba abajo, quedaba
+  // mirando el pie sin ver ningún carro. Se sube a los resultados (solo si quedaron arriba).
+  const resultados = useRef<HTMLDivElement>(null);
+  const primera = useRef(true);
+  useEffect(() => {
+    if (primera.current) {
+      primera.current = false;
+      return;
+    }
+    const el = resultados.current;
+    if (!el || el.getBoundingClientRect().top >= 0) return;
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 120, behavior: 'smooth' });
+  }, [combustibles, carrocerias, marcas, texto]);
 
   // Las versiones del mismo carro van en una sola tarjeta, donde estaba la primera.
   const grupos = useMemo(() => agruparVersiones(filtrados), [filtrados]);
@@ -249,10 +263,13 @@ export function Catalogo({ vehiculos }: { vehiculos: VehiculoTarjeta[] }) {
 
       <div className="mt-5 grid gap-10 md:mt-10 lg:grid-cols-[290px_1fr]">
         <aside className="hidden lg:block">
-          <div className="sticky top-[108px]">{filtros}</div>
+          {/* Más alto que la pantalla: con scroll propio, si no las marcas nunca se alcanzan. */}
+          <div className="filtros-scroll sticky top-[108px] -mr-3 max-h-[calc(100vh-124px)] overflow-y-auto overscroll-contain pb-8 pr-3">
+            {filtros}
+          </div>
         </aside>
 
-        <div>
+        <div ref={resultados}>
           {filtrados.length > 0 ? (
             // De a dos también en celular: tarjeta compacta (en pantallas anchas es la completa).
             <div className="grid grid-cols-2 gap-2 md:gap-5 2xl:grid-cols-3">
