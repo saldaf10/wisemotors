@@ -64,6 +64,13 @@
     @apply border-border;
   }
 
+  /* Un hijo de rejilla nunca empuja la rejilla más allá de la pantalla (nombres largos,
+     fichas): sin esto, en celular la página quedaba más ancha y se movía de lado. Las
+     utilidades min-w-* siguen ganando (van en otra capa). */
+  .grid > * {
+    min-width: 0;
+  }
+
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;

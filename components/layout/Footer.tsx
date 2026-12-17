@@ -9,7 +9,9 @@ import { RepetirRecorrido } from '@/components/recorrido/Recorrido';
 // marca gigante recortada contra el borde (referencias LaFerrari / Nexwash).
 // ============================================================================
 
-const COLUMNAS = [
+// En celular el pie se compacta (dic-2026): "Cuenta" se oculta (para entrar ya hay
+// que tener cuenta) y el correo largo se muestra corto para que quepa en media pantalla.
+const COLUMNAS: { titulo: string; soloEscritorio?: boolean; enlaces: { texto: string; corto?: string; href: string }[] }[] = [
   {
     titulo: 'Explorar',
     enlaces: [
@@ -20,6 +22,7 @@ const COLUMNAS = [
   },
   {
     titulo: 'Cuenta',
+    soloEscritorio: true,
     enlaces: [
       { texto: 'Ingresar', href: '/login' },
       { texto: 'Crear cuenta', href: '/register' },
@@ -29,39 +32,46 @@ const COLUMNAS = [
     titulo: 'Contacto',
     enlaces: [
       { texto: '@wisemotors.co', href: 'https://instagram.com/wisemotors.co' },
-      { texto: '+57 310 381 8615', href: 'tel:+573103818615' },
-      { texto: 'wisemotorsco@gmail.com', href: 'mailto:wisemotorsco@gmail.com' },
+      { texto: '+57 310 381 8615', corto: '310 381 8615', href: 'tel:+573103818615' },
+      { texto: 'wisemotorsco@gmail.com', corto: 'Escríbenos', href: 'mailto:wisemotorsco@gmail.com' },
     ],
   },
 ];
 
 export function Footer() {
   return (
-    <footer className="relative mt-24 overflow-hidden bg-showroom text-white">
-      <div className="mx-auto max-w-[1440px] px-5 pt-20 md:px-8 md:pt-28">
-        <div className="grid gap-12 md:grid-cols-12">
+    <footer className="relative mt-16 overflow-hidden md:mt-24 bg-showroom text-white">
+      <div className="mx-auto max-w-[1440px] px-5 pt-14 md:px-8 md:pt-28">
+        <div className="grid gap-10 md:grid-cols-12 md:gap-12">
           <div className="md:col-span-6">
-            <h2 className="t-titulo text-[44px] md:text-[64px]">
+            <h2 className="t-titulo text-[34px] md:text-[64px]">
               <span className="text-white/60">No tienes que saber de carros.</span>{' '}
               <span>Para eso estamos.</span>
             </h2>
-            <Link href="/vehicles" className="cta-corte mt-10">
+            <Link href="/vehicles" className="cta-corte mt-7 md:mt-10">
               Ver el catálogo <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-6 md:pt-3">
+          <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 sm:gap-8 md:col-span-6 md:pt-3">
             {COLUMNAS.map(c => (
-              <div key={c.titulo}>
+              <div key={c.titulo} className={c.soloEscritorio ? 'hidden sm:block' : undefined}>
                 <p className="t-meta text-white/55">{c.titulo}</p>
-                <ul className="mt-5 space-y-3">
+                <ul className="mt-4 space-y-2.5 md:mt-5 md:space-y-3">
                   {c.enlaces.map(e => (
                     <li key={e.href}>
                       <Link
                         href={e.href}
                         className="group inline-flex items-center gap-1.5 text-[15px] text-white/75 transition-colors hover:text-white"
                       >
-                        {e.texto}
+                        {e.corto ? (
+                          <>
+                            <span className="sm:hidden">{e.corto}</span>
+                            <span className="hidden sm:inline">{e.texto}</span>
+                          </>
+                        ) : (
+                          e.texto
+                        )}
                         <ArrowUpRight className="h-3.5 w-3.5 opacity-0 transition-all duration-300 group-hover:translate-x-0.5 group-hover:opacity-100" />
                       </Link>
                     </li>
@@ -72,14 +82,14 @@ export function Footer() {
           </div>
         </div>
 
-        <AvisoIA claro className="mt-14 max-w-[640px]" />
+        <AvisoIA claro className="mt-10 max-w-[640px] md:mt-14" />
         <RepetirRecorrido className="mt-3 text-[12.5px] text-white/55 underline-offset-4 hover:text-white hover:underline" />
 
-        <div className="ticks mt-8 text-white" />
+        <div className="ticks mt-6 text-white md:mt-8" />
 
-        <div className="flex flex-wrap items-center justify-between gap-4 py-6">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 py-5 md:py-6">
           <Logo oscuro />
-          <p className="t-meta text-white/55">(Medellín · Colombia) · © {new Date().getFullYear()} WiseMotors</p>
+          <p className="t-meta order-last w-full text-white/55 md:order-none md:w-auto">(Medellín · Colombia) · © {new Date().getFullYear()} WiseMotors</p>
           <a
             href="https://instagram.com/wisemotors.co"
             target="_blank"

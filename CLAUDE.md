@@ -485,6 +485,9 @@ cobertura, migración, seeds, motor de cohortes.
   celular (`text-[16px] md:text-[15px]`): con menos, el iPhone hace zoom al tocarlos y la página queda
   descuadrada. Fondos decorativos que se salen: recortar con `overflow-hidden`, no `overflow-clip`
   (iOS < 16 no lo conoce y encoge toda la página).
+  Hijo de rejilla con `min-width: 0` (regla base en `globals.css`): una rejilla sin columnas en
+  celular (`grid md:grid-cols-2`) crecía con nombres largos y la página se movía de lado. El pie se
+  compacta en celular (sin la columna "Cuenta", correo como "Escríbenos").
 - **Búsqueda con IA guardada:** `lib/busqueda-guardada.ts`. En el navegador (sessionStorage, 30 min,
   12 búsquedas): al volver de un carro los resultados salen al instante sin llamar a Claude. En el
   servidor (memoria de la instancia, 15 min): la misma búsqueda de otra persona no vuelve a gastar
