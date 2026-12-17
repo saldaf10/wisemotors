@@ -17,6 +17,7 @@ import { millones } from '@/lib/vehiculo-datos';
 import { agruparVersiones, claveFamilia } from '@/lib/versiones';
 
 const ORDENES = [
+  { v: 'recomendados', t: 'Más recomendados' },
   { v: 'recientes', t: 'Recientes' },
   { v: 'precio-asc', t: 'Menor precio' },
   { v: 'precio-desc', t: 'Mayor precio' },
@@ -31,7 +32,12 @@ function contar<T>(xs: T[], k: (x: T) => string) {
   return Array.from(m.entries()).sort((a, b) => a[0].localeCompare(b[0], 'es'));
 }
 
-export function Catalogo({ vehiculos }: { vehiculos: VehiculoTarjeta[] }) {
+/**
+ * `populares`: ids de los carros que más salen recomendados en la búsqueda con IA, del más al
+ * menos (lib/popularidad.ts). Llega null mientras no haya búsquedas suficientes: entonces el
+ * catálogo va por recientes y la opción "Más recomendados" no aparece.
+ */
+export function Catalogo({ vehiculos, populares = null }: { vehiculos: VehiculoTarjeta[]; populares?: string[] | null }) {
   const precios = vehiculos.map(v => v.price);
   const pMin = precios.length ? Math.floor(Math.min(...precios) / 1e6) * 1e6 : 0;
   const pMax = precios.length ? Math.ceil(Math.max(...precios) / 1e6) * 1e6 : 1;
@@ -41,7 +47,9 @@ export function Catalogo({ vehiculos }: { vehiculos: VehiculoTarjeta[] }) {
   const [carrocerias, setCarrocerias] = useState<string[]>([]);
   const [marcas, setMarcas] = useState<string[]>([]);
   const [rango, setRango] = useState<[number, number]>([pMin, pMax]);
-  const [orden, setOrden] = useState('recientes');
+  const [orden, setOrden] = useState(populares?.length ? 'recomendados' : 'recientes');
+  const ordenes = populares?.length ? ORDENES : ORDENES.filter(o => o.v !== 'recomendados');
+  const puesto = useMemo(() => new Map((populares ?? []).map((id, i) => [id, i])), [populares]);
   const [panel, setPanel] = useState(false);
 
   const alternar = (lista: string[], set: (x: string[]) => void, v: string) =>
@@ -58,11 +66,13 @@ export function Catalogo({ vehiculos }: { vehiculos: VehiculoTarjeta[] }) {
         v.price >= rango[0] &&
         v.price <= rango[1]
     );
+    // Los que nunca salieron recomendados quedan después, por recientes (orden del servidor; sort estable).
+    if (orden === 'recomendados') out.sort((a, b) => (puesto.get(a.id) ?? 1e9) - (puesto.get(b.id) ?? 1e9)); // no Infinity: ∞ − ∞ = NaN desordena
     if (orden === 'precio-asc') out.sort((a, b) => a.price - b.price);
     if (orden === 'precio-desc') out.sort((a, b) => b.price - a.price);
     if (orden === 'marca') out.sort((a, b) => `${a.brand}${a.model}`.localeCompare(`${b.brand}${b.model}`, 'es'));
     return out;
-  }, [vehiculos, texto, combustibles, carrocerias, marcas, rango, orden]);
+  }, [vehiculos, texto, combustibles, carrocerias, marcas, rango, orden, puesto]);
 
   // Al cambiar un filtro la lista se achica: si la persona estaba abajo, quedaba
   // mirando el pie sin ver ningún carro. Se sube a los resultados (solo si quedaron arriba).
@@ -77,6 +87,32 @@ export function Catalogo({ vehiculos }: { vehiculos: VehiculoTarjeta[] }) {
     if (!el || el.getBoundingClientRect().top >= 0) return;
     window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 120, behavior: 'smooth' });
   }, [combustibles, carrocerias, marcas, texto]);
+
+  // Filtros de escritorio: el panel es más alto que la pantalla. Sticky "de dos sentidos": baja
+  // con la página hasta que se ve su final (las marcas) y ahí se queda; al subir, sube con ella
+  // hasta mostrar el buscador. Así se ve completo moviendo la página, sin scroll propio.
+  const lateral = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = lateral.current;
+    if (!el) return;
+    const ARRIBA = 108;
+    let top = ARRIBA;
+    let antes = window.scrollY;
+    const ajustar = () => {
+      const dy = window.scrollY - antes;
+      antes = window.scrollY;
+      const minimo = Math.min(ARRIBA, window.innerHeight - el.offsetHeight - 24);
+      top = Math.max(minimo, Math.min(ARRIBA, top - dy));
+      el.style.top = `${top}px`;
+    };
+    ajustar();
+    window.addEventListener('scroll', ajustar, { passive: true });
+    window.addEventListener('resize', ajustar);
+    return () => {
+      window.removeEventListener('scroll', ajustar);
+      window.removeEventListener('resize', ajustar);
+    };
+  }, []);
 
   // Las versiones del mismo carro van en una sola tarjeta, donde estaba la primera.
   const grupos = useMemo(() => agruparVersiones(filtrados), [filtrados]);
@@ -250,21 +286,20 @@ export function Catalogo({ vehiculos }: { vehiculos: VehiculoTarjeta[] }) {
               onChange={e => setOrden(e.target.value)}
               className="absolute inset-0 cursor-pointer appearance-none bg-transparent pl-10 pr-4 text-[14px] font-medium outline-none"
             >
-              {ORDENES.map(o => (
+              {ordenes.map(o => (
                 <option key={o.v} value={o.v}>
                   {o.t}
                 </option>
               ))}
             </select>
-            <span className="invisible">{ORDENES.find(o => o.v === orden)?.t}</span>
+            <span className="invisible">{ordenes.find(o => o.v === orden)?.t}</span>
           </label>
         </div>
       </div>
 
       <div className="mt-5 grid gap-10 md:mt-10 lg:grid-cols-[290px_1fr]">
         <aside className="hidden lg:block">
-          {/* Más alto que la pantalla: con scroll propio, si no las marcas nunca se alcanzan. */}
-          <div className="filtros-scroll sticky top-[108px] -mr-3 max-h-[calc(100vh-124px)] overflow-y-auto overscroll-contain pb-8 pr-3">
+          <div ref={lateral} className="sticky top-[108px] pb-6">
             {filtros}
           </div>
         </aside>

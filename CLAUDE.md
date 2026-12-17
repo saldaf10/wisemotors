@@ -362,7 +362,7 @@ cobertura, migración, seeds, motor de cohortes.
   BD** — el registro nuevo (`FT` en `lib/attributes/registry.ts`) ya la usa. Unificar hacia ella.
 - `getMarketStats()` en `lib/ai/features.ts` trae TODO el catálogo por búsqueda, sin
   caché — cuello de botella conocido.
-- Tests (npx tsx, sin BD ni API): `scripts/verify-scoring.ts`, `verify-indices.ts`, `verify-clave.ts`, `verify-clase.ts`, `verify-demanda.ts`, `verify-mapas.ts`, `verify-suspension.ts`, `verify-subida.ts`.
+- Tests (npx tsx, sin BD ni API): `scripts/verify-scoring.ts`, `verify-indices.ts`, `verify-clave.ts`, `verify-clase.ts`, `verify-demanda.ts`, `verify-mapas.ts`, `verify-suspension.ts`, `verify-subida.ts`, `verify-popularidad.ts`.
 - Registro sin redundancia (8-oct-2026): 253 → 214 campos (se quedaron potencia/peso, que solo se calcula, y frenado regenerativo; el equipo retiró 22 que no se van a llenar). Formato de subida sin IA en `docs/formato-subida.md` (166 líneas; 163 desde el 17-oct-2026, cuando la prueba de choque quedó solo en "Estrellas en prueba de choque" y se retiraron agencia, año y asistencias NCAP → 211 campos). Los retirados y a dónde pasó su dato están en el comentario "CAMPOS RETIRADOS" de `registry.ts`; `lib/db/fusionar-campos.ts` mueve los datos en cada deploy (idempotente, solo llena vacíos) y `scripts/fusionar-campos.ts` lo muestra a mano. La ficha/buscador/índices siguen leyendo los campos viejos como respaldo. Antes de agregar un campo: revisar que no exista ya otro con el mismo dato. En la base SOLO quedan los campos del registro: `lib/db/limpiar-campos.ts` (en cada deploy, después de partir-suspension y fusionar-campos) borra datos, definiciones y valores del JSON de cualquier campo retirado, con respaldo en `estado_sistema` (`respaldo_campos_retirados_<fecha>`). Retirar un campo del registro = se borra de la base en el siguiente deploy.
 - Ficha, tarjeta de arriba (12-nov-2026): ya NO hay pestañas de categoría ni puntos sobre el
   carro (duplicaban las secciones y no cuadraban con fotos reales). Es una galería de las fotos
@@ -388,9 +388,16 @@ cobertura, migración, seeds, motor de cohortes.
   Tailwind y pisan utilidades como `h-9`/`px-2`/`hidden`; para cambiarlas hay que usar `!`.
 - Comparar en celular (12-nov-2026): Radiografía de a dos tarjetas, "Pregunta por pregunta"
   con 3-4 carros en cuadrícula 2×2 (desde md, una fila por carro), prueba de ruta de a dos.
-- Catálogo, filtros de escritorio (17-dic-2026): el panel es más alto que la pantalla, así que tiene
-  scroll propio (`max-h` + `overflow-y-auto`, clase `.filtros-scroll`); si no, las marcas nunca se
-  alcanzaban. Al cambiar un filtro, si los resultados quedaron arriba, la página sube a ellos.
+- Catálogo, filtros de escritorio (17-dic-2026): el panel es más alto que la pantalla. Sticky "de dos
+  sentidos" (`lateral` en Catalogo.tsx ajusta `top` con el scroll): baja con la página hasta que se ve
+  su final (las marcas) y ahí se queda; al subir, sube con ella. Un scroll propio NO sirvió (solo
+  bajaba con el mouse encima del panel). Al cambiar un filtro, si los resultados quedaron arriba, la
+  página sube a ellos.
+- Catálogo, orden (17-dic-2026): "Recientes" hasta que haya búsquedas suficientes; desde ahí
+  "Más recomendados" por defecto (`lib/popularidad.ts`): cuenta los 3 carros que se le mostraron a
+  cada persona en la búsqueda con IA (`busquedas.mostrados`), 3/2/1 puntos por puesto, una vez por
+  persona y carro, últimos 90 días. Umbral: 50 búsquedas de 15 personas (`POPULARIDAD`). Mientras no
+  se cumpla, la opción ni aparece. Test: `scripts/verify-popularidad.ts`.
 - Fotos volteadas a mano (17-dic-2026): la 3/4 delantera de HB20, HB20S y Grand i10 miraba al otro
   lado; se volteó la PNG ya recortada, se enderezaron placa y logo y se subió como foto nueva a
   Cloudinary (sin volver a quitar el fondo). HB20 y HB20S son versiones (`familia` = "HB20").
