@@ -221,7 +221,7 @@ export function ResultadosIA({
                 data-recorrido="panel-dinamico"
                 className="pastilla pastilla--wise !h-14 !w-full !justify-between !px-6 !text-[16px] !font-semibold"
               >
-                Ir al panel dinámico del {primero.model}
+                Ir al panel dinámico
                 <ArrowUpRight className="h-5 w-5 shrink-0" />
               </Link>
               <p className="mt-2 text-center text-[13px] text-tinta-2">Fotos, desempeño, consumo, espacio y con quién hablar.</p>
