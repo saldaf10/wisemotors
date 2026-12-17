@@ -88,30 +88,22 @@ export function Catalogo({ vehiculos, populares = null }: { vehiculos: VehiculoT
     window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 120, behavior: 'smooth' });
   }, [combustibles, carrocerias, marcas, texto]);
 
-  // Filtros de escritorio: el panel es más alto que la pantalla. Sticky "de dos sentidos": baja
-  // con la página hasta que se ve su final (las marcas) y ahí se queda; al subir, sube con ella
-  // hasta mostrar el buscador. Así se ve completo moviendo la página, sin scroll propio.
+  // Filtros de escritorio: el panel es más alto que la pantalla. Tiene scroll propio (con el
+  // mouse encima se mueve solo él) y, además, acompaña a la página: al bajar la página con el
+  // mouse sobre los carros, el panel baja lo mismo, así las marcas siempre se alcanzan; al subir,
+  // vuelve el buscador. Solo acompaña cuando ya está pegado arriba (antes se mueve con la página).
   const lateral = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = lateral.current;
     if (!el) return;
-    const ARRIBA = 108;
-    let top = ARRIBA;
     let antes = window.scrollY;
-    const ajustar = () => {
+    const acompañar = () => {
       const dy = window.scrollY - antes;
       antes = window.scrollY;
-      const minimo = Math.min(ARRIBA, window.innerHeight - el.offsetHeight - 24);
-      top = Math.max(minimo, Math.min(ARRIBA, top - dy));
-      el.style.top = `${top}px`;
+      if (el.getBoundingClientRect().top <= 109) el.scrollTop += dy;
     };
-    ajustar();
-    window.addEventListener('scroll', ajustar, { passive: true });
-    window.addEventListener('resize', ajustar);
-    return () => {
-      window.removeEventListener('scroll', ajustar);
-      window.removeEventListener('resize', ajustar);
-    };
+    window.addEventListener('scroll', acompañar, { passive: true });
+    return () => window.removeEventListener('scroll', acompañar);
   }, []);
 
   // Las versiones del mismo carro van en una sola tarjeta, donde estaba la primera.
@@ -299,7 +291,7 @@ export function Catalogo({ vehiculos, populares = null }: { vehiculos: VehiculoT
 
       <div className="mt-5 grid gap-10 md:mt-10 lg:grid-cols-[290px_1fr]">
         <aside className="hidden lg:block">
-          <div ref={lateral} className="sticky top-[108px] pb-6">
+          <div ref={lateral} className="filtros-scroll sticky top-[108px] -mr-3 max-h-[calc(100vh-124px)] overflow-y-auto overscroll-contain pb-6 pr-3">
             {filtros}
           </div>
         </aside>

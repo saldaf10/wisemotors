@@ -388,11 +388,12 @@ cobertura, migración, seeds, motor de cohortes.
   Tailwind y pisan utilidades como `h-9`/`px-2`/`hidden`; para cambiarlas hay que usar `!`.
 - Comparar en celular (12-nov-2026): Radiografía de a dos tarjetas, "Pregunta por pregunta"
   con 3-4 carros en cuadrícula 2×2 (desde md, una fila por carro), prueba de ruta de a dos.
-- Catálogo, filtros de escritorio (17-dic-2026): el panel es más alto que la pantalla. Sticky "de dos
-  sentidos" (`lateral` en Catalogo.tsx ajusta `top` con el scroll): baja con la página hasta que se ve
-  su final (las marcas) y ahí se queda; al subir, sube con ella. Un scroll propio NO sirvió (solo
-  bajaba con el mouse encima del panel). Al cambiar un filtro, si los resultados quedaron arriba, la
-  página sube a ellos.
+- Catálogo, filtros de escritorio (17-dic-2026): el panel es más alto que la pantalla. Tiene scroll
+  propio (`.filtros-scroll`, `max-h` + `overflow-y-auto` + `overscroll-contain`: con el mouse encima
+  se mueve solo él, pedido del usuario) Y acompaña a la página (`lateral` en Catalogo.tsx suma el
+  scroll de la página a su `scrollTop` cuando ya está pegado arriba): bajando sobre los carros
+  también se llega a las marcas. Solo scroll propio NO sirvió (la gente baja con el mouse sobre los
+  carros). Al cambiar un filtro, si los resultados quedaron arriba, la página sube a ellos.
 - Catálogo, orden (17-dic-2026): "Recientes" hasta que haya búsquedas suficientes; desde ahí
   "Más recomendados" por defecto (`lib/popularidad.ts`): cuenta los 3 carros que se le mostraron a
   cada persona en la búsqueda con IA (`busquedas.mostrados`), 3/2/1 puntos por puesto, una vez por

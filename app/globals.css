@@ -432,6 +432,8 @@
   cursor: grab;
 }
 .histo-barra { transition: background-color 400ms var(--ease-out-soft); }
+/* Filtros del catálogo con scroll propio: barra fina y discreta. */
+.filtros-scroll { scrollbar-width: thin; scrollbar-color: #dcdae0 transparent; }
 .hoja-filtros { animation: hoja-filtros 450ms var(--ease-out-strong) both; }
 @keyframes hoja-filtros { from { transform: translateX(100%); } }
 
