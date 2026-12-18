@@ -902,33 +902,43 @@ function Medidas({
   const linea = (dur: number) => ({ transform: visto ? 'scaleX(1)' : 'scaleX(0)', transition: `transform 1000ms cubic-bezier(0.16,1,0.3,1) ${dur}ms` });
   return (
     <div ref={ref} className="mt-4">
-      <div className="relative mx-auto aspect-[480/230] w-full max-w-[640px]">
-        <CarRender car={vehicle} ajustado vista="lado" className="absolute inset-x-[6%] top-[4%] h-[78%] w-[88%]" />
+      {/* Rejilla y no posiciones absolutas: en celular la caja mide ~300 px y las cotas caían
+          encima del carro y unas sobre otras (18-dic-2026). Columna 1: carro, entre ejes y largo,
+          uno debajo del otro. Columna 2: la altura, al lado del carro y del mismo alto. */}
+      <div className="mx-auto grid w-full max-w-[640px] grid-cols-[minmax(0,1fr)_auto] gap-x-2 md:gap-x-3">
+        <div className="relative aspect-[480/204] w-full">
+          <CarRender car={vehicle} ajustado vista="lado" className="absolute inset-0 h-full w-full" />
+        </div>
         {/* alto */}
-        {alto !== null && (
-          <div className="absolute bottom-[18%] right-0 top-[4%] flex items-center">
-            <div className="relative h-full w-px bg-tinta/40" style={{ transform: visto ? 'scaleY(1)' : 'scaleY(0)', transition: 'transform 1000ms cubic-bezier(0.16,1,0.3,1) 300ms' }}>
-              <span className="absolute -left-1 top-0 h-px w-2.5 bg-tinta/60" />
-              <span className="absolute -left-1 bottom-0 h-px w-2.5 bg-tinta/60" />
-            </div>
-            <span className="cifra ml-2 rotate-0 whitespace-nowrap text-[12px] font-semibold">{m(alto)}</span>
-          </div>
-        )}
-        {/* entre ejes */}
+        <div className="flex items-center">
+          {alto !== null && (
+            <>
+              <div
+                className="relative h-full w-px bg-tinta/40"
+                style={{ transform: visto ? 'scaleY(1)' : 'scaleY(0)', transition: 'transform 1000ms cubic-bezier(0.16,1,0.3,1) 300ms' }}
+              >
+                <span className="absolute -left-1 top-0 h-px w-2.5 bg-tinta/60" />
+                <span className="absolute -left-1 bottom-0 h-px w-2.5 bg-tinta/60" />
+              </div>
+              <span className="cifra ml-1.5 whitespace-nowrap text-[11px] font-semibold md:ml-2 md:text-[12px]">{m(alto)}</span>
+            </>
+          )}
+        </div>
+        {/* entre ejes: entre las ruedas, debajo del carro */}
         {entreEjes !== null && (
-          <div className="absolute inset-x-[27%] bottom-[10%]">
+          <div className="col-start-1 mx-[24%] mt-1">
             <div className="h-px origin-center bg-wise" style={linea(500)} />
-            <p className="cifra mt-1 text-center text-[11px] text-wise">entre ejes {m(entreEjes)}</p>
+            <p className="cifra mt-1 whitespace-nowrap text-center text-[11px] text-wise">entre ejes {m(entreEjes)}</p>
           </div>
         )}
-        {/* largo */}
+        {/* largo: todo el carro, debajo de lo anterior */}
         {largo !== null && (
-          <div className="absolute inset-x-[6%] bottom-0">
+          <div className="col-start-1 mt-2.5">
             <div className="relative h-px origin-left bg-tinta/50" style={linea(0)}>
               <span className="absolute -top-1 left-0 h-2.5 w-px bg-tinta/60" />
               <span className="absolute -top-1 right-0 h-2.5 w-px bg-tinta/60" />
             </div>
-            <p className="cifra mt-1.5 text-center text-[12px] font-semibold">largo {m(largo)}</p>
+            <p className="cifra mt-1.5 text-center text-[11px] font-semibold md:text-[12px]">largo {m(largo)}</p>
           </div>
         )}
       </div>
