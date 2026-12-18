@@ -75,6 +75,18 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    /* Chrome en Android aleja TODA la página (se ve "como de computador") si algo se sale
+       por el lado, aunque sea 2 px: pasa con la letra grande del sistema. Se corta a nivel de
+       página (18-dic-2026). `hidden` en html va a la ventana y no rompe los `sticky`; donde se
+       entiende `clip` se usa ese (no crea caja de scroll). NO poner `hidden` en body: los sticky
+       dejarían de pegarse. */
+    overflow-x: hidden;
+  }
+  @supports (overflow-x: clip) {
+    html,
+    body {
+      overflow-x: clip;
+    }
   }
 
   body {

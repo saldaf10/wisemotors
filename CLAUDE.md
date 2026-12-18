@@ -485,6 +485,9 @@ cobertura, migración, seeds, motor de cohortes.
   celular (`text-[16px] md:text-[15px]`): con menos, el iPhone hace zoom al tocarlos y la página queda
   descuadrada. Fondos decorativos que se salen: recortar con `overflow-hidden`, no `overflow-clip`
   (iOS < 16 no lo conoce y encoge toda la página).
+  Android (18-dic-2026): Chrome aleja toda la página ("como de computador") si algo se sale por el
+  lado, aunque sean 2 px (pasa con la letra grande del sistema). Por eso `html` lleva `overflow-x: hidden`
+  y, donde se entiende, `html, body { overflow-x: clip }`. Nunca `hidden` en body: rompe los `sticky`.
   Hijo de rejilla con `min-width: 0` (regla base en `globals.css`): una rejilla sin columnas en
   celular (`grid md:grid-cols-2`) crecía con nombres largos y la página se movía de lado. El pie se
   compacta en celular (sin la columna "Cuenta", correo como "Escríbenos").
