@@ -1,6 +1,6 @@
 // ============================================================================
 // La invitación como imagen (nov-2026): PNG de 1080×1350 para mandar por
-// WhatsApp, con el nombre de la persona, su código y "Invitación #037 de 100".
+// WhatsApp, con el nombre de la persona, su código y "37 de 100 invitaciones".
 // Se dibuja en el navegador (canvas) con las fuentes del sitio: no hay servidor
 // ni costo. Solo navegador: usa document.fonts y canvas.
 // ============================================================================
@@ -139,12 +139,12 @@ export async function dibujarInvitacion(canvas: HTMLCanvasElement, d: DatosInvit
   ctx.fillStyle = LILA;
   espaciado(ctx, pastilla, ANCHO - MARGEN - anchoP / 2, 129, 2.5);
 
-  // "INVITACIÓN #037 DE 100"
+  // "37 DE 100 INVITACIONES"
   let y = 330;
   ctx.textAlign = 'left';
   ctx.fillStyle = LILA;
   ctx.font = `400 28px ${mono}`;
-  const etiqueta = `INVITACIÓN #${String(d.numero).padStart(3, '0')} DE ${d.total}`;
+  const etiqueta = `${d.numero} DE ${d.total} INVITACIONES`;
   let x = MARGEN;
   for (const l of etiqueta) {
     ctx.fillText(l, x, y);

@@ -170,7 +170,7 @@ function GenerarInvitacion({ inicial, onCerrar, onCambio }: { inicial: DatosInvi
                 <div>
                   <dt className="text-tinta-2">Invitación</dt>
                   <dd className="font-semibold">
-                    #{String(datos.numero).padStart(3, '0')} de {datos.total}
+                    {datos.numero} de {datos.total} invitaciones
                   </dd>
                 </div>
                 <div>
@@ -347,7 +347,7 @@ export function Invitaciones() {
           <tbody className="divide-y divide-linea">
             {lista.map(c => (
               <tr key={c.codigo}>
-                <td className="cifra px-4 py-2 text-tinta-2">{String(c.numero).padStart(3, '0')}</td>
+                <td className="cifra px-4 py-2 text-tinta-2">{c.numero}</td>
                 <td className="whitespace-nowrap px-4 py-2 font-mono font-medium tracking-[0.08em]">{formatearCodigo(c.codigo)}</td>
                 <td className="px-2 py-1">
                   <Nota c={c} onGuardada={cargar} />
