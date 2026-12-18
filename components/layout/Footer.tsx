@@ -40,7 +40,12 @@ const COLUMNAS: { titulo: string; soloEscritorio?: boolean; enlaces: { texto: st
 
 export function Footer() {
   return (
-    <footer className="relative mt-16 overflow-hidden md:mt-24 bg-showroom text-white">
+    // Mismo morado de la portada (17/18-dic-2026): así el pie no se confunde con la banda negra
+    // "Compáralos." que va justo antes en el inicio.
+    <footer
+      className="relative mt-16 overflow-hidden bg-showroom text-white md:mt-24"
+      style={{ background: 'linear-gradient(170deg, #521672 0%, #3b0d55 55%, #2a0a3d 100%)' }}
+    >
       <div className="mx-auto max-w-[1440px] px-5 pt-14 md:px-8 md:pt-28">
         <div className="grid gap-10 md:grid-cols-12 md:gap-12">
           <div className="md:col-span-6">
