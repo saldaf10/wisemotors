@@ -349,9 +349,9 @@ cobertura, migración, seeds, motor de cohortes.
   sesión arranca el recorrido desde el paso 1 y la encuesta vuelve a quedar pendiente
   (`recorridoAlIngresar`). Hoy: "Miguel Olarte Prueba".
 - Encuesta (14-nov-2026, `components/recorrido/Encuesta.tsx`), OBLIGATORIA desde el 18-dic-2026
-  (decisión del usuario: a mucha gente no le salía). Sale al tocar "Terminar" en el recorrido, a los
-  2 minutos de uso sin el recorrido activo, o a los 6 minutos AUNQUE siga en el recorrido (la gente lo
-  dejaba a medias, p. ej. en el paso de los 2 me gusta, y el recorrido "activo" la bloqueaba para siempre).
+  (decisión del usuario: a mucha gente no le salía). Sale al tocar "Terminar" en el recorrido o a los
+  2 minutos de uso AUNQUE siga en el recorrido (pedido del usuario; antes esperaba a que terminara y la
+  gente lo dejaba a medias, p. ej. en el paso de los 2 me gusta, así que nunca le salía).
   `wm_tiempo` en localStorage: solo con la pestaña a la vista, sumando páginas y visitas. No se puede
   cerrar (sin ×, sin "Ahora no", tocar afuera no hace nada; antes un toque afuera la saltaba para
   siempre); solo se cierra tras enviarla o si la sesión venció. Quién la debe lo dice el servidor

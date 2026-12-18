@@ -4,10 +4,9 @@
 // Encuesta al terminar el recorrido guiado (nov-2026). OBLIGATORIA desde el 18-dic-2026.
 //
 // Sale cuando la persona toca "Terminar" en el último paso (Recorrido.tsx
-// llama a pedirEncuesta), cuando lleva 2 minutos usando el sitio sin el recorrido
-// activo, o a los 6 minutos aunque siga en el recorrido (mucha gente lo dejaba a
-// medias y así nunca le salía). Solo cuenta el tiempo con la pestaña a la vista,
-// sumando páginas. Cuatro pantallas cortas: búsqueda con IA, la información y su
+// llama a pedirEncuesta) o a los 2 minutos de uso, aunque siga en el recorrido
+// (mucha gente lo dejaba a medias y así nunca le salía). Solo cuenta el tiempo con
+// la pestaña a la vista, sumando páginas. Cuatro pantallas cortas: búsqueda con IA, la información y su
 // orden, comparar y los me gusta, y lo general. Las notas son obligatorias; los
 // comentarios, opcionales (salvo el "¿por qué?" cuando los me gusta fueron
 // difíciles). Se guarda en /api/encuesta, una por cuenta.
@@ -27,9 +26,8 @@ const CLAVE_MOTIVO = 'wm_encuesta_motivo'; // 'recorrido' | 'tiempo'
 /** Segundos de uso (con la pestaña a la vista) que lleva la persona en el sitio. */
 export const CLAVE_TIEMPO = 'wm_tiempo';
 const EVENTO = 'wm-encuesta';
+/** A los 2 minutos de uso, aunque siga en el recorrido (mucha gente lo deja a medias). */
 const A_LOS_S = 120;
-/** Aunque siga en el recorrido: mucha gente lo deja a medias. */
-const A_LOS_S_EN_RECORRIDO = 360;
 const CADA_S = 5;
 
 /** Pide la encuesta (al terminar el recorrido o por tiempo). Si la cuenta ya la respondió, el componente no la muestra. */
@@ -209,9 +207,7 @@ export function Encuesta() {
     if (!debe) return;
     const mirar = () => {
       try {
-        const s = Number(localStorage.getItem(CLAVE_TIEMPO) ?? '0');
-        const enRecorrido = localStorage.getItem('wm_recorrido') === 'activo';
-        if (s >= A_LOS_S_EN_RECORRIDO || (s >= A_LOS_S && !enRecorrido)) pedirEncuesta('tiempo');
+        if (Number(localStorage.getItem(CLAVE_TIEMPO) ?? '0') >= A_LOS_S) pedirEncuesta('tiempo');
       } catch {}
     };
     mirar(); // quien ya lleva el tiempo (de otra visita) la ve al entrar
