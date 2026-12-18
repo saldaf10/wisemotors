@@ -271,9 +271,14 @@ export function Comparador({ vehiculos }: { vehiculos: Vehiculo[] }) {
       </div>
 
       <div className="pt-4 md:pt-10">
-        <button onClick={() => setTabla(t => !t)} className="pastilla h-12 px-6" aria-expanded={tabla}>
+        {/* Puede partirse en dos renglones: con letra grande en Android no cabía y Chrome alejaba toda la página. */}
+        <button
+          onClick={() => setTabla(t => !t)}
+          className="pastilla !h-auto min-h-12 max-w-full !whitespace-normal px-6 py-3 text-left leading-snug"
+          aria-expanded={tabla}
+        >
           {tabla ? 'Ocultar la tabla completa' : 'Ver todos los datos, uno por uno'}
-          <ArrowUpRight className={`h-4 w-4 transition-transform duration-500 ${tabla ? 'rotate-[135deg]' : ''}`} />
+          <ArrowUpRight className={`h-4 w-4 shrink-0 transition-transform duration-500 ${tabla ? 'rotate-[135deg]' : ''}`} />
         </button>
         {tabla && (
           <div className="sube mt-6">

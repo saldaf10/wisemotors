@@ -490,6 +490,11 @@ cobertura, migración, seeds, motor de cohortes.
   Android (18-dic-2026): Chrome aleja toda la página ("como de computador") si algo se sale por el
   lado, aunque sean 2 px (pasa con la letra grande del sistema). Por eso `html` lleva `overflow-x: hidden`
   y, donde se entiende, `html, body { overflow-x: clip }`. Nunca `hidden` en body: rompe los `sticky`.
+  Eso NO bastó: el socio siguió viéndolo en Comparar con el recorrido. Causa real: «Ver todos los datos,
+  uno por uno» (`.pastilla` es nowrap) no cabía a 320 px con letra 1,3×. Ahora app/layout.tsx exporta
+  `viewport` con `minimumScale: 1` (Chrome no aleja por debajo de 1; acercar sigue funcionando). Para
+  revisar: medir a 320 px con todas las letras ×1,3 y buscar elementos con `right > ancho`; un botón
+  `.pastilla` con texto largo lleva `!h-auto min-h-… max-w-full !whitespace-normal`.
   Hijo de rejilla con `min-width: 0` (regla base en `globals.css`): una rejilla sin columnas en
   celular (`grid md:grid-cols-2`) crecía con nombres largos y la página se movía de lado. El pie se
   compacta en celular (sin la columna "Cuenta", correo como "Escríbenos").

@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import '@fontsource-variable/inter-tight'
 import '@fontsource/anton'
 import '@fontsource-variable/jetbrains-mono'
@@ -10,6 +10,15 @@ import { AuthProvider } from '@/contexts/AuthContext'
 // Fuentes self-hosted (fontsource): Inter Tight para todo, Anton solo para la
 // palabra gigante detrás de un carro, JetBrains Mono para cifras y rótulos.
 // Las familias se declaran en globals.css (--font-sans/display/mono).
+
+// Android (18-dic-2026): Chrome alejaba toda la página ("vista de computador") cuando algo se
+// salía por el lado, p. ej. con la letra grande del sistema. minimumScale 1 = nunca alejar por
+// debajo del tamaño normal; acercar con dos dedos sigue funcionando (accesibilidad intacta).
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  minimumScale: 1,
+}
 
 export const metadata: Metadata = {
   title: {
