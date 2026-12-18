@@ -6,7 +6,7 @@
 //
 // Dos caminos: "Tengo una invitación" (crear cuenta con el código) y "Ya tengo
 // cuenta" (ingresar). Al crear la cuenta hay un momento de bienvenida (sin género: "Ya estás adentro, Laura.")
-// —"37 de 100 invitaciones"— y de ahí arranca el recorrido guiado. Un enlace
+// —"1 de 100 invitaciones"— y de ahí arranca el recorrido guiado. Un enlace
 // con ?codigo=482913 llega con el código ya escrito. Los códigos son de 6
 // números (se muestran "482 913"); el del equipo, con letras, también entra.
 // ============================================================================
@@ -65,8 +65,9 @@ function Ceremonia({ b }: { b: Bienvenido }) {
     iniciarRecorrido(true);
     window.location.href = '/';
   };
-  // "1 de 100 invitaciones", sin ceros ni # (pedido del usuario, 18-dic-2026).
-  const numero = b.invitacion !== null ? String(b.invitacion) : null;
+  // Todas dicen "1 de 100 invitaciones", sin importar el número real (pedido del usuario,
+  // 18-dic-2026): que cada persona sienta que la suya es única, no la 37.
+  const numero = b.invitacion !== null ? '1' : null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-showroom px-5 text-white">
       <div aria-hidden className="pointer-events-none absolute inset-0">
@@ -77,7 +78,7 @@ function Ceremonia({ b }: { b: Bienvenido }) {
           <LogoMarca className="h-auto w-full" tono="blanco" />
         </div>
         <p className="sube mt-8 font-mono text-[11px] uppercase tracking-[0.22em] text-wise-lila" style={{ '--d': '250ms' } as React.CSSProperties}>
-          {numero ? (b.de ? `${numero} de ${b.de} invitaciones` : `Invitación ${numero}`) : 'Equipo WiseMotors'}
+          {numero ? `${numero} de ${b.de ?? 100} invitaciones` : 'Equipo WiseMotors'}
         </p>
         <h1 className="t-titulo mt-4 text-[44px] leading-[0.95] md:text-[68px]">
           {`Ya estás adentro${b.nombre ? `, ${b.nombre}` : ''}.`.split(' ').map((palabra, i) => (

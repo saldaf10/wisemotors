@@ -91,7 +91,7 @@ export async function POST(request: NextRequest) {
       message: 'Usuario registrado exitosamente',
       user: userWithoutPassword,
       token,
-      // "37 de 100 invitaciones": la bienvenida lo muestra.
+      // La bienvenida muestra "1 de 100 invitaciones" (siempre 1, ver Bienvenida.tsx).
       invitacion: numero,
       invitaciones: numero !== null ? await prisma.codigoInvitacion.count() : null,
     }, { status: 201 });

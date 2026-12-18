@@ -296,7 +296,7 @@ cobertura, migración, seeds, motor de cohortes.
   `/api/auth/register` y `/api/salud`. La bienvenida (`components/bienvenida/Bienvenida.tsx`)
   tiene "Tengo una invitación" (código + nombre + correo + contraseña + autorización Ley 1581)
   y "Ya tengo cuenta". `?codigo=482913` llega con el código escrito; `?modo=ingresar`
-  abre en ingresar. Al crear la cuenta: "37 de 100 invitaciones · Ya estás adentro, [nombre]."
+  abre en ingresar. Al crear la cuenta: "1 de 100 invitaciones · Ya estás adentro, [nombre]." (TODAS dicen 1, sin importar el número real: decisión del usuario 18-dic-2026)
   → "Empezar el recorrido" (`iniciarRecorrido(true)`).
 - Códigos (`lib/invitaciones.ts`, tabla `codigos_invitacion`): SOLO NÚMEROS, 6 cifras ("482 913";
   `formatearCodigo` en lib/invitaciones-formato.ts), un solo uso, canjeado en la
@@ -307,7 +307,7 @@ cobertura, migración, seeds, motor de cohortes.
   invitación. `/register` y `/login` del sitio redirigen a la bienvenida mientras esté cerrado.
 - Panel → pestaña "Invitaciones": "Generar invitación" (nombre → aparta el primer código libre,
   `nota` = nombre, y dibuja la invitación PNG 1080×1350 en el navegador con
-  `lib/invitacion-imagen.ts`: nombre, código, "1 de 100 invitaciones" (sin ceros ni #); descargar, compartir en el
+  `lib/invitacion-imagen.ts`: nombre, código, "1 de 100 invitaciones" (siempre 1); descargar, compartir en el
   celular o copiar enlace). Estados: libre / entregado (con nombre) / usado. Copiar enlace, CSV y
   "Más códigos". Los códigos viejos con letras sin usar se cambian por numéricos en el deploy.
 - La página y el formulario de lista de espera se borraron; la tabla `lista_espera` y su CSV

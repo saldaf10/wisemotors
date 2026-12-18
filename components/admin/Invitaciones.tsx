@@ -170,7 +170,7 @@ function GenerarInvitacion({ inicial, onCerrar, onCambio }: { inicial: DatosInvi
                 <div>
                   <dt className="text-tinta-2">Invitación</dt>
                   <dd className="font-semibold">
-                    {datos.numero} de {datos.total} invitaciones
+                    1 de {datos.total} invitaciones
                   </dd>
                 </div>
                 <div>
