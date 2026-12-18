@@ -36,12 +36,20 @@ const Esquema = z
     path: ['likesPorQue'],
   });
 
-/** ¿Esta cuenta ya respondió? */
+/**
+ * ¿Esta cuenta ya respondió, y hay que pedírsela? La encuesta es obligatoria (18-dic-2026) para
+ * toda cuenta que no la haya respondido, salvo los administradores. Las cuentas de prueba
+ * (`recorridoSiempre`) la vuelven a tener cada vez que inician sesión.
+ */
 export async function GET(request: NextRequest) {
   const auth = requireUser(request);
   if (auth instanceof NextResponse) return auth;
-  const ya = await prisma.encuestaRecorrido.findUnique({ where: { userId: auth.userId }, select: { id: true } });
-  return NextResponse.json({ respondida: !!ya });
+  const [usuario, ya] = await Promise.all([
+    prisma.user.findUnique({ where: { id: auth.userId }, select: { role: true, recorridoSiempre: true } }),
+    prisma.encuestaRecorrido.findUnique({ where: { userId: auth.userId }, select: { id: true } }),
+  ]);
+  const obligatoria = !!usuario && usuario.role !== 'admin' && (!ya || usuario.recorridoSiempre);
+  return NextResponse.json({ respondida: !!ya, obligatoria, deNuevo: !!usuario?.recorridoSiempre });
 }
 
 export async function POST(request: NextRequest) {

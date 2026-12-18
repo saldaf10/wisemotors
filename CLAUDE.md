@@ -348,14 +348,21 @@ cobertura, migración, seeds, motor de cohortes.
   Cuentas de prueba: `User.recorridoSiempre = true` (a mano en la base) → cada vez que inician
   sesión arranca el recorrido desde el paso 1 y la encuesta vuelve a quedar pendiente
   (`recorridoAlIngresar`). Hoy: "Miguel Olarte Prueba".
-- Encuesta (14-nov-2026, `components/recorrido/Encuesta.tsx`): sale al tocar "Terminar" en el
-  recorrido O a los 2 minutos de uso (`wm_tiempo` en localStorage: solo con cuenta y con la pestaña
-  a la vista, sumando páginas; si el recorrido está activo espera a que termine; el texto de
-  entrada cambia según el motivo). 4 pantallas: búsqueda IA 1-10 + comentario; información y
+- Encuesta (14-nov-2026, `components/recorrido/Encuesta.tsx`), OBLIGATORIA desde el 18-dic-2026
+  (decisión del usuario: a mucha gente no le salía). Sale al tocar "Terminar" en el recorrido, a los
+  2 minutos de uso sin el recorrido activo, o a los 6 minutos AUNQUE siga en el recorrido (la gente lo
+  dejaba a medias, p. ej. en el paso de los 2 me gusta, y el recorrido "activo" la bloqueaba para siempre).
+  `wm_tiempo` en localStorage: solo con la pestaña a la vista, sumando páginas y visitas. No se puede
+  cerrar (sin ×, sin "Ahora no", tocar afuera no hace nada; antes un toque afuera la saltaba para
+  siempre); solo se cierra tras enviarla o si la sesión venció. Quién la debe lo dice el servidor
+  (`GET /api/encuesta` → `obligatoria`: cuenta sin respuesta y que no sea admin), no localStorage:
+  un "hecha"/"saltada" de otra cuenta en el mismo navegador ya no la tapa, y quien tocó "Ahora no"
+  antes la vuelve a ver. 4 pantallas: búsqueda IA 1-10 + comentario; información y
   organización (Muy mala…Excelente) + comentario; comparación + facilidad de los me gusta (si es
   difícil, "¿por qué?" obligatorio); rendimiento 1-10, diseño y funcionamiento 1-10, comentarios.
   `POST /api/encuesta` (exige cuenta, una por cuenta: upsert) → tabla `encuestas_recorrido`.
-  "Ahora no" la cierra para siempre (localStorage `wm_encuesta`). Panel: pestaña "Encuesta"
+  Cuentas `recorridoSiempre`: la deben otra vez en cada inicio de sesión (`wm_encuesta_hecha_por`
+  se borra al ingresar). Panel: pestaña "Encuesta"
   (promedios, reparto, comentarios, CSV en `/api/admin/encuestas?formato=csv`).
 
 ## Convenciones y trampas del repo

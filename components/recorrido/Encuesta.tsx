@@ -1,44 +1,51 @@
 'use client';
 
 // ============================================================================
-// Encuesta al terminar el recorrido guiado (nov-2026).
+// Encuesta al terminar el recorrido guiado (nov-2026). OBLIGATORIA desde el 18-dic-2026.
 //
 // Sale cuando la persona toca "Terminar" en el último paso (Recorrido.tsx
-// llama a pedirEncuesta) o cuando lleva 2 minutos usando el sitio (solo cuenta
-// el tiempo con la pestaña a la vista, sumando páginas; si a los 2 minutos está
-// en pleno recorrido, espera a que lo termine). Cuatro pantallas cortas: búsqueda con IA, la
-// información y su orden, comparar y los me gusta, y lo general. Las notas
-// son obligatorias; los comentarios, opcionales (salvo el "¿por qué?" cuando
-// los me gusta fueron difíciles). Se guarda en /api/encuesta, una por cuenta.
-// "Ahora no" la cierra y no vuelve a salir sola.
+// llama a pedirEncuesta), cuando lleva 2 minutos usando el sitio sin el recorrido
+// activo, o a los 6 minutos aunque siga en el recorrido (mucha gente lo dejaba a
+// medias y así nunca le salía). Solo cuenta el tiempo con la pestaña a la vista,
+// sumando páginas. Cuatro pantallas cortas: búsqueda con IA, la información y su
+// orden, comparar y los me gusta, y lo general. Las notas son obligatorias; los
+// comentarios, opcionales (salvo el "¿por qué?" cuando los me gusta fueron
+// difíciles). Se guarda en /api/encuesta, una por cuenta.
+// No se puede cerrar: ni "Ahora no", ni ×, ni tocando afuera. Quién la debe lo
+// decide el servidor (GET /api/encuesta: cuenta sin respuesta y que no sea admin),
+// no el navegador: así un "hecha" que dejó otra cuenta en el mismo celular no la tapa.
 // ============================================================================
 
 import { useCallback, useEffect, useState } from 'react';
 import { Check, Loader2, X } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 
-const CLAVE = 'wm_encuesta'; // 'pendiente' | 'hecha' | 'saltada'
+const CLAVE = 'wm_encuesta'; // 'pendiente' | 'hecha' | 'saltada' (de cuando se podía cerrar: cuenta como pendiente)
+/** Cuenta que la respondió en este navegador (las de prueba la vuelven a tener al iniciar sesión). */
+export const CLAVE_HECHA_POR = 'wm_encuesta_hecha_por';
 const CLAVE_MOTIVO = 'wm_encuesta_motivo'; // 'recorrido' | 'tiempo'
 /** Segundos de uso (con la pestaña a la vista) que lleva la persona en el sitio. */
 export const CLAVE_TIEMPO = 'wm_tiempo';
 const EVENTO = 'wm-encuesta';
 const A_LOS_S = 120;
+/** Aunque siga en el recorrido: mucha gente lo deja a medias. */
+const A_LOS_S_EN_RECORRIDO = 360;
 const CADA_S = 5;
 
-/** Pide la encuesta (al terminar el recorrido o a los 2 minutos). Si ya la respondió o la saltó, no hace nada. */
+/** Pide la encuesta (al terminar el recorrido o por tiempo). Si la cuenta ya la respondió, el componente no la muestra. */
 export function pedirEncuesta(motivo: 'recorrido' | 'tiempo' = 'recorrido') {
   try {
-    const estado = localStorage.getItem(CLAVE);
-    if (estado === 'hecha' || estado === 'saltada' || estado === 'pendiente') return;
+    if (localStorage.getItem(CLAVE) === 'pendiente') return;
     localStorage.setItem(CLAVE, 'pendiente');
     localStorage.setItem(CLAVE_MOTIVO, motivo);
     window.dispatchEvent(new Event(EVENTO));
   } catch {}
 }
 
-function marcar(estado: 'hecha' | 'saltada') {
+function marcarHecha(userId: string) {
   try {
-    localStorage.setItem(CLAVE, estado);
+    localStorage.setItem(CLAVE, 'hecha');
+    localStorage.setItem(CLAVE_HECHA_POR, userId);
   } catch {}
 }
 
@@ -154,16 +161,42 @@ export function Encuesta() {
   const [gracias, setGracias] = useState(false);
 
   const [motivo, setMotivo] = useState<'recorrido' | 'tiempo'>('recorrido');
+  const [sinSesion, setSinSesion] = useState(false);
   const { user } = useAuth();
+  const userId = user?.id ?? null;
+  /** La debe esta cuenta (lo dice el servidor). null = aún no se sabe o falló: no se muestra. */
+  const [debe, setDebe] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    setDebe(null);
+    if (!userId) return;
+    let vivo = true;
+    const token = localStorage.getItem('token');
+    fetch('/api/encuesta', { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => {
+        if (!vivo || !d) return;
+        // Las cuentas de prueba la deben otra vez en cada inicio de sesión, salvo que ya la hayan
+        // respondido en esta (recorridoAlIngresar borra CLAVE_HECHA_POR al ingresar).
+        const yaAqui = d.deNuevo && localStorage.getItem(CLAVE_HECHA_POR) === userId;
+        setDebe(!!d.obligatoria && !yaAqui);
+      })
+      .catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, [userId]);
 
   const revisar = useCallback(() => {
+    if (!debe) return;
     try {
-      if (localStorage.getItem(CLAVE) === 'pendiente') {
+      const estado = localStorage.getItem(CLAVE);
+      if (estado === 'pendiente' || estado === 'saltada') {
         setMotivo(localStorage.getItem(CLAVE_MOTIVO) === 'tiempo' ? 'tiempo' : 'recorrido');
         setAbierta(true);
       }
     } catch {}
-  }, []);
+  }, [debe]);
 
   useEffect(() => {
     revisar();
@@ -171,22 +204,27 @@ export function Encuesta() {
     return () => window.removeEventListener(EVENTO, revisar);
   }, [revisar]);
 
-  // Reloj de uso: solo con cuenta (la encuesta se guarda por cuenta) y con la pestaña a la vista.
+  // Reloj de uso: solo si esta cuenta la debe y con la pestaña a la vista.
   useEffect(() => {
-    if (!user) return;
+    if (!debe) return;
+    const mirar = () => {
+      try {
+        const s = Number(localStorage.getItem(CLAVE_TIEMPO) ?? '0');
+        const enRecorrido = localStorage.getItem('wm_recorrido') === 'activo';
+        if (s >= A_LOS_S_EN_RECORRIDO || (s >= A_LOS_S && !enRecorrido)) pedirEncuesta('tiempo');
+      } catch {}
+    };
+    mirar(); // quien ya lleva el tiempo (de otra visita) la ve al entrar
     const t = setInterval(() => {
       if (document.hidden) return;
       try {
-        const estado = localStorage.getItem(CLAVE);
-        if (estado === 'hecha' || estado === 'saltada' || estado === 'pendiente') return;
         const s = Number(localStorage.getItem(CLAVE_TIEMPO) ?? '0') + CADA_S;
         localStorage.setItem(CLAVE_TIEMPO, String(s));
-        // En pleno recorrido no se interrumpe: la encuesta sale al terminarlo.
-        if (s >= A_LOS_S && localStorage.getItem('wm_recorrido') !== 'activo') pedirEncuesta('tiempo');
       } catch {}
+      mirar();
     }, CADA_S * 1000);
     return () => clearInterval(t);
-  }, [user]);
+  }, [debe]);
 
   if (!abierta) return null;
 
@@ -265,10 +303,8 @@ export function Encuesta() {
   const actual = pasos[paso];
   const ultimo = paso === pasos.length - 1;
 
-  const cerrar = () => {
-    if (!gracias) marcar('saltada');
-    setAbierta(false);
-  };
+  // Solo se cierra después de enviarla, o si la sesión venció (no hay cómo guardarla).
+  const cerrar = () => setAbierta(false);
 
   async function enviar() {
     setEnviando(true);
@@ -281,9 +317,13 @@ export function Encuesta() {
         body: JSON.stringify(r),
       });
       const d = await res.json().catch(() => null);
-      if (res.status === 401) throw new Error('Inicia sesión para enviar la encuesta.');
+      if (res.status === 401) {
+        setSinSesion(true);
+        throw new Error('Tu sesión venció. Vuelve a ingresar para enviar la encuesta.');
+      }
       if (!res.ok) throw new Error(d?.error ?? 'No se pudo enviar. Intenta otra vez.');
-      marcar('hecha');
+      if (userId) marcarHecha(userId);
+      setDebe(false);
       setGracias(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'No se pudo enviar. Intenta otra vez.');
@@ -293,12 +333,11 @@ export function Encuesta() {
   }
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-tinta/40 backdrop-blur-[2px] sm:items-center sm:p-6" onClick={cerrar}>
+    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-tinta/40 backdrop-blur-[2px] sm:items-center sm:p-6">
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Encuesta"
-        onClick={e => e.stopPropagation()}
         className="sube flex max-h-[92dvh] w-full max-w-[560px] flex-col rounded-t-[28px] bg-blanco shadow-[0_24px_60px_-20px_rgba(14,12,17,0.55)] sm:rounded-[28px]"
       >
         {gracias ? (
@@ -321,15 +360,17 @@ export function Encuesta() {
                 <p className="t-meta text-wise">
                   Encuesta · {paso + 1} de {pasos.length}
                 </p>
-                <button onClick={cerrar} aria-label="Cerrar la encuesta" className="-m-1 rounded-full p-1 text-tinta-2 hover:text-tinta">
-                  <X className="h-4 w-4" />
-                </button>
+                {sinSesion && (
+                  <button onClick={cerrar} aria-label="Cerrar la encuesta" className="-m-1 rounded-full p-1 text-tinta-2 hover:text-tinta">
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
               </div>
               {paso === 0 && (
                 <p className="mt-2 text-[14px] text-tinta-2">
                   {motivo === 'tiempo'
-                    ? 'Llevas un rato en WiseMotors. ¿Nos cuentas qué te ha parecido? Son 2 minutos.'
-                    : 'Terminaste el recorrido. Cuéntanos qué te pareció: son 2 minutos.'}
+                    ? 'Llevas un rato en WiseMotors. Antes de seguir, cuéntanos qué te ha parecido: son 2 minutos.'
+                    : 'Terminaste el recorrido. Antes de seguir, cuéntanos qué te pareció: son 2 minutos.'}
                 </p>
               )}
               <p className="mt-2 text-[22px] font-semibold leading-tight tracking-[-0.03em]">{actual.titulo}</p>
@@ -346,9 +387,7 @@ export function Encuesta() {
               {error && <p className="mb-3 rounded-xl bg-red-50 p-2.5 text-[13px] text-red-700">{error}</p>}
               <div className="flex items-center justify-between gap-3">
                 {paso === 0 ? (
-                  <button onClick={cerrar} className="text-[13px] text-tinta-2 hover:text-tinta">
-                    Ahora no
-                  </button>
+                  <span />
                 ) : (
                   <button onClick={() => setPaso(p => p - 1)} className="text-[13px] text-tinta-2 hover:text-tinta">
                     Atrás
