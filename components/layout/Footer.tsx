@@ -40,11 +40,11 @@ const COLUMNAS: { titulo: string; soloEscritorio?: boolean; enlaces: { texto: st
 
 export function Footer() {
   return (
-    // Mismo morado de la portada (17/18-dic-2026): así el pie no se confunde con la banda negra
-    // "Compáralos." que va justo antes en el inicio.
+    // Morado como la portada pero al revés (18-dic-2026): oscuro arriba, más claro abajo. Así el
+    // pie no se confunde con la banda negra "Compáralos." que va justo antes en el inicio.
     <footer
       className="relative mt-16 overflow-hidden bg-showroom text-white md:mt-24"
-      style={{ background: 'linear-gradient(170deg, #521672 0%, #3b0d55 55%, #2a0a3d 100%)' }}
+      style={{ background: 'linear-gradient(170deg, #1a0727 0%, #2c0a42 50%, #43115e 100%)' }}
     >
       <div className="mx-auto max-w-[1440px] px-5 pt-14 md:px-8 md:pt-28">
         <div className="grid gap-10 md:grid-cols-12 md:gap-12">
@@ -53,7 +53,7 @@ export function Footer() {
               <span className="text-white/60">No tienes que saber de carros.</span>{' '}
               <span>Para eso estamos.</span>
             </h2>
-            <Link href="/vehicles" className="cta-corte mt-7 md:mt-10">
+            <Link href="/vehicles" className="cta-corte cta-corte--blanco mt-7 md:mt-10">
               Ver el catálogo <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>

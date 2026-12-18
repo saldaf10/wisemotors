@@ -244,6 +244,16 @@
   clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
   background: #7415a0;
 }
+/* Blanco: sobre fondos morados (el pie), donde el morado del botón se perdía. */
+.cta-corte--blanco {
+  color: var(--tinta, #0e0c11);
+}
+.cta-corte--blanco::before {
+  background: #fff;
+}
+.cta-corte--blanco:hover::before {
+  background: #ece6f1;
+}
 
 /* ── Tarjeta Carzone ──────────────────────────────────────────────────── */
 .tarjeta-carro {
