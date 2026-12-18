@@ -9,10 +9,12 @@
 // lo que de verdad divide la lista actual, y cada opción dice cuántos carros hay.
 //
 // Desde el 18-dic-2026 (pedido del usuario) se pueden marcar VARIAS opciones y
-// se envían como un mensaje normal de la conversación ("Tipo de carro: SUV o
-// Pickup"): la IA lo lee con todo lo demás y, además, `respuestasDeMensajes`
-// lo vuelve a leer aquí para filtrar exacto (la caja o el combustible no fallan).
-// Quitar el mensaje con la × quita el filtro.
+// se envían como un mensaje de la conversación ("Tipo de carro: SUV o Pickup").
+// Ese mensaje NO vuelve a llamar a la IA: los carros ya están ordenados y todo
+// lo que se pregunta aquí es un dato, así que `respuestasDeMensajes` lo lee y
+// filtra en la página (gratis e instantáneo). La IA solo se llama cuando la
+// persona ESCRIBE algo, y entonces recibe también estos mensajes como contexto
+// (`ajustesParaIA`). Quitar el mensaje con la × quita el filtro.
 // ============================================================================
 
 import { useState } from "react";
@@ -156,6 +158,22 @@ function mensajeDe(d: Dimension, claves: string[]): string {
   if (d === "prioridad")
     return `${ETIQUETA[d]}: ${unir(textos.map((t) => t.charAt(0).toLowerCase() + t.slice(1)), "y")}`;
   return `${ETIQUETA[d]}: ${unir(textos, "o")}`;
+}
+
+/** ¿El mensaje salió de los botones de una pregunta ("Presupuesto: …")? */
+export function esMensajeDeBoton(m: string): boolean {
+  const norm = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  return (Object.values(ETIQUETA) as string[]).some((e) => norm(m).startsWith(norm(e) + ":"));
+}
+
+/**
+ * Lo que se le manda a la IA: hasta el último mensaje ESCRITO. Los botones que vinieron
+ * después filtran en la página sin llamar a la IA; los de antes van como contexto.
+ */
+export function ajustesParaIA(ajustes: string[]): string[] {
+  let fin = ajustes.length;
+  while (fin > 0 && esMensajeDeBoton(ajustes[fin - 1])) fin--;
+  return ajustes.slice(0, fin);
 }
 
 /** Todas las opciones posibles de una pregunta (para reconocerlas en un mensaje). */

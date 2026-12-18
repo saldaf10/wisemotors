@@ -528,8 +528,10 @@ cobertura, migración, seeds, motor de cohortes.
   torque, perfil `fuerza`). Test en `verify-scoring.ts` (sección 5).
 - **Preguntas de un toque = mensajes (18-dic-2026):** en el Afinador se marcan VARIAS opciones y se
   envían como un mensaje de la conversación con etiqueta fija ("Tipo de carro: SUV o Pickup",
-  `ETIQUETA` en Afinador.tsx). La IA lo lee (regla 6 de categorization) y `respuestasDeMensajes` lo
-  vuelve a leer en la página para filtrar exacto; quitar el mensaje con la × quita el filtro. "Me da
-  igual" no se envía (estado local). Cada envío es una búsqueda nueva con IA (gasta tokens, queda
-  guardada). Los botones rápidos de abajo tampoco se envían solos: se marcan y quedan en la caja.
+  `ETIQUETA` en Afinador.tsx). Ese mensaje NO llama a la IA (decisión del usuario: precio, motor, tipo…
+  son datos y los carros ya están ordenados): `respuestasDeMensajes` lo lee en la página y filtra, y la
+  respuesta es "Listo: quedan N de M". `ajustesParaIA` corta los mensajes de botones del FINAL: la IA
+  solo se llama cuando la persona escribe, y entonces recibe también los de botones como contexto
+  (regla 6 de categorization). Quitar el mensaje con la × quita el filtro. "Me da igual" es estado
+  local. Los botones rápidos de abajo tampoco se envían solos: se marcan y quedan en la caja.
 

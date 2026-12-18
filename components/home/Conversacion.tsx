@@ -18,6 +18,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowUp, RotateCcw, Sparkles, X } from 'lucide-react';
 import { AvisoIA } from '@/components/ui/AvisoIA';
 import { leerBusquedaGuardada, MAX_AJUSTES, MAX_LETRAS_AJUSTE, urlBusqueda } from '@/lib/busqueda-guardada';
+import { ajustesParaIA, esMensajeDeBoton } from '@/components/home/Afinador';
 
 const IDEAS = ['Algo más barato', 'Que sea automática', 'Con más espacio', 'Que no sea eléctrico'];
 
@@ -76,12 +77,15 @@ export function PanelConversacion({
   ajustes,
   cargando,
   resultados,
+  filtrado,
   afinador,
 }: {
   consulta: string;
   ajustes: string[];
   cargando: boolean;
   resultados: any;
+  /** Si el último mensaje fue de botones: cuántos quedaron con ese filtro (no se llamó a la IA). */
+  filtrado?: { quedan: number; de: number };
   /** Las preguntas de un toque, como continuación de la última respuesta. */
   afinador?: ReactNode;
 }) {
@@ -94,7 +98,9 @@ export function PanelConversacion({
     const lista: string[] = JSON.parse(claveAjustes);
     setAnteriores(
       lista.map((_, i) => {
-        const r = leerBusquedaGuardada<any>(claveConversacion(consulta, lista.slice(0, i)));
+        // Después de un mensaje de botones no hubo respuesta de la IA (solo se filtró).
+        if (i > 0 && esMensajeDeBoton(lista[i - 1])) return null;
+        const r = leerBusquedaGuardada<any>(claveConversacion(consulta, ajustesParaIA(lista.slice(0, i))));
         return r ? respuestaDe(r) : null;
       })
     );
@@ -160,8 +166,16 @@ export function PanelConversacion({
         ) : (
           resultados && (
             <MensajeIA recorrido={sinResultados ? 'sin-resultados' : undefined}>
-              <p>{respuestaDe(resultados)}</p>
-              {!Array.isArray(resultados) && resultados.aviso && <p className="mt-2 text-tinta-2">{resultados.aviso}</p>}
+              <p>
+                {filtrado && !resultados.error
+                  ? filtrado.quedan === 0
+                    ? 'Con eso no queda ninguno. Quita ese mensaje con la ×.'
+                    : `Listo: ${filtrado.quedan === 1 ? 'queda 1' : `quedan ${filtrado.quedan}`} de ${filtrado.de}.`
+                  : respuestaDe(resultados)}
+              </p>
+              {!filtrado && !Array.isArray(resultados) && resultados.aviso && (
+                <p className="mt-2 text-tinta-2">{resultados.aviso}</p>
+              )}
               {resultados.error && (
                 <button
                   type="button"

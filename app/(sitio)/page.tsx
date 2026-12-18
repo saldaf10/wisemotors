@@ -7,7 +7,7 @@ import { BandaComparar, ComoFunciona, Destacados } from '@/components/home/Secci
 import type { VehiculoTarjeta } from '@/components/car/TarjetaCarro';
 import { AIResultsLoader } from '@/components/vehicles/AIResultsLoader';
 import { carrosDeResultados, ResultadosIA } from '@/components/home/ResultadosIA';
-import { Afinador, aplicar, respuestasDeMensajes, type Respuestas } from '@/components/home/Afinador';
+import { Afinador, ajustesParaIA, aplicar, esMensajeDeBoton, respuestasDeMensajes, type Respuestas } from '@/components/home/Afinador';
 import { getAuthToken } from '@/lib/admin-fetch';
 import { sesionAnonima } from '@/lib/sesion-anonima';
 import { guardarBusqueda, leerBusquedaGuardada, MAX_AJUSTES, MAX_LETRAS_AJUSTE, urlBusqueda } from '@/lib/busqueda-guardada';
@@ -20,6 +20,8 @@ function Inicio() {
   // Mensajes con los que ajustó la búsqueda, en orden (?a=…&a=…): ver Conversacion.tsx.
   const ajustesUrl = searchParams.getAll('a').map(a => a.trim()).filter(Boolean).slice(-MAX_AJUSTES);
   const claveAjustes = JSON.stringify(ajustesUrl);
+  // Lo que va a la IA: los botones del final (precio, motor, tipo…) no la vuelven a llamar.
+  const claveIA = JSON.stringify(ajustesParaIA(ajustesUrl));
   const [vehiculos, setVehiculos] = useState<VehiculoTarjeta[]>([]);
   const [total, setTotal] = useState(0);
   const [cargandoIA, setCargandoIA] = useState(false);
@@ -42,7 +44,7 @@ function Inicio() {
       setResultados(null);
       return;
     }
-    const ajustes: string[] = JSON.parse(claveAjustes);
+    const ajustes: string[] = JSON.parse(claveIA);
     const clave = claveConversacion(query, ajustes);
     setRespuestas({});
     // Ya buscada en esta pestaña (p. ej. al volver de un carro): sale al instante y sin gastar tokens.
@@ -75,13 +77,13 @@ function Inicio() {
     return () => {
       vigente = false;
     };
-  }, [query, claveAjustes]);
+  }, [query, claveIA]);
 
   const hayResultados =
     resultados && (Array.isArray(resultados) ? resultados.length > 0 : (resultados as any).total_matches > 0);
   const todos = useMemo(() => carrosDeResultados(resultados, vehiculos), [resultados, vehiculos]);
-  // Lo que escogió con los botones viaja como mensaje ("Tipo de carro: SUV o Pickup"): la IA lo
-  // lee, y aquí se vuelve a leer para filtrar exacto. Quitar el mensaje quita el filtro.
+  // Lo que escogió con los botones viaja como mensaje ("Tipo de carro: SUV o Pickup") y se lee
+  // aquí para filtrar, sin volver a la IA. Quitar el mensaje quita el filtro.
   const respondidas = useMemo<Respuestas>(
     () => ({ ...respuestasDeMensajes(JSON.parse(claveAjustes), todos), ...respuestas }),
     [claveAjustes, todos, respuestas]
@@ -90,8 +92,14 @@ function Inicio() {
   const enviarMensaje = (mensaje: string) => {
     const ajustes: string[] = JSON.parse(claveAjustes);
     if (ajustes.length >= MAX_AJUSTES) return;
-    router.push(urlBusqueda(query, [...ajustes, mensaje.slice(0, MAX_LETRAS_AJUSTE)]));
+    // Sin saltar arriba: el filtro es instantáneo y la siguiente pregunta sale en el mismo sitio.
+    router.push(urlBusqueda(query, [...ajustes, mensaje.slice(0, MAX_LETRAS_AJUSTE)]).replace('#resultados', ''), {
+      scroll: false,
+    });
   };
+  // Si el último mensaje fue de botones, la respuesta es el conteo del filtro (no hubo IA).
+  const ultimo = ajustesUrl[ajustesUrl.length - 1];
+  const filtrado = ultimo && esMensajeDeBoton(ultimo) ? { quedan: visibles.length, de: todos.length } : undefined;
 
   return (
     <>
@@ -106,6 +114,7 @@ function Inicio() {
               ajustes={ajustesUrl}
               cargando={cargandoIA}
               resultados={resultados}
+              filtrado={filtrado}
               afinador={
                 hayResultados ? (
                   <Afinador
