@@ -375,6 +375,8 @@ cobertura, migración, seeds, motor de cohortes.
   vista de la portada sale de su `alt`) + 4 datos clave. Sin fotos, el dibujo. La única
   navegación de categorías es `NavSecciones`. La foto `interior` acompaña el equipo en
   Tecnología. Similares: botón "Comparar los N a la vez" (`/compare?ids=`).
+  Resultados de la búsqueda con IA: debajo del podio, botón negro "Comparar los 3 mejores"
+  (`data-recorrido="comparar-top"`, `/compare?ids=` con el podio, o los 3 primeros si no hay podio).
 - Ficha: "Hecho para Colombia" va de ÚLTIMA sección, después de "Su categoría" (14-nov-2026): Altura,
   Pico y placa, Hueco, Policías acostados y CRT.
   - Pico y placa (`lib/indices/pico-y-placa.ts`): SOLO sí o no por ciudad (decisión del usuario: nada de

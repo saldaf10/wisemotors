@@ -16,7 +16,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowUpRight, Check, Layers } from 'lucide-react';
+import { ArrowUpRight, Check, Layers, Scale } from 'lucide-react';
 import { aplicar, type Carro, type Respuestas } from '@/components/home/Afinador';
 import { CarRender } from '@/components/car/CarRender';
 import { TarjetaCarro, type VehiculoTarjeta } from '@/components/car/TarjetaCarro';
@@ -138,6 +138,8 @@ export function ResultadosIA({
   const gruposResto = conPodio ? grupos.slice(3) : grupos;
   const resto = gruposResto.map(g => g[0]);
   const [primero, ...escoltas] = podio;
+  // Los 3 primeros (el podio, o los 3 primeros que cumplen) directo al comparador, por ids.
+  const top = (podio.length ? podio : lideres).slice(0, 3);
   /** Las otras versiones del carro en el catálogo (también las que quedaron fuera de la búsqueda). */
   const otrasVersiones = (v: Carro) =>
     catalogo.filter(c => c.id !== v.id && claveFamilia(c) === claveFamilia(v)).sort((a, b) => a.price - b.price);
@@ -291,6 +293,22 @@ export function ResultadosIA({
               </div>
             </Link>
           ))}
+        </div>
+      )}
+
+      {top.length >= 2 && (
+        <div className="flex flex-col items-center">
+          <Link
+            href={`/compare?ids=${top.map(v => v.id).join(',')}`}
+            data-recorrido="comparar-top"
+            className="pastilla h-14 w-full justify-center !border-tinta !bg-tinta px-7 text-[16px] font-semibold !text-white hover:!bg-tinta/85 sm:w-auto"
+          >
+            <Scale className="h-5 w-5 shrink-0" /> Comparar {top.length === 3 ? 'los 3 mejores' : 'los 2 mejores'}
+            <ArrowUpRight className="h-4 w-4 shrink-0" />
+          </Link>
+          <p className="mt-2 text-center text-[13px] text-tinta-2">
+            {top.map(v => v.model).join(top.length === 3 ? ', ' : ' y ').replace(/, ([^,]*)$/, ' y $1')}, lado a lado.
+          </p>
         </div>
       )}
 
