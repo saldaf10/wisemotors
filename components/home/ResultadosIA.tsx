@@ -146,7 +146,7 @@ export function ResultadosIA({
     <div className="space-y-14">
       {visibles.length === 0 && (
         <p className="rounded-[20px] bg-tarjeta px-5 py-4 text-[15px]" data-recorrido="sin-coincidencias">
-          Con esas respuestas no queda ninguno. Quita una de arriba.
+          Con esos mensajes no queda ninguno. Quita uno con la ×.
         </p>
       )}
       {primero && (

@@ -109,6 +109,17 @@ export function PanelConversacion({
   };
   const quitar = (i: number) => router.push(urlBusqueda(consulta, ajustes.filter((_, j) => j !== i)));
   const ideas = IDEAS.filter(i => !ajustes.some(a => a.toLowerCase() === i.toLowerCase())).slice(0, 3);
+  // Los botones rápidos no se envían solos (18-dic-2026): se marcan varios, quedan escritos en la
+  // caja y la persona los envía (y puede agregar algo) como un mensaje normal.
+  const partes = texto.split(',').map(p => p.trim()).filter(Boolean);
+  const marcada = (idea: string) => partes.some(p => p.toLowerCase() === idea.toLowerCase());
+  const marcarIdea = (idea: string) =>
+    setTexto(
+      (marcada(idea) ? partes.filter(p => p.toLowerCase() !== idea.toLowerCase()) : [...partes, idea])
+        .map((p, i) => (i === 0 ? p.charAt(0).toUpperCase() : p.charAt(0).toLowerCase()) + p.slice(1))
+        .join(', ')
+        .slice(0, MAX_LETRAS_AJUSTE)
+    );
   const sinResultados = !cargando && resultados && !resultados.error && respuestaDe(resultados).startsWith('No encontré');
 
   return (
@@ -203,7 +214,9 @@ export function PanelConversacion({
               key={i}
               type="button"
               disabled={cargando}
-              onClick={() => enviar(i)}
+              onClick={() => marcarIdea(i)}
+              data-activa={marcada(i)}
+              aria-pressed={marcada(i)}
               className="pastilla !h-10 shrink-0 whitespace-nowrap !px-4 text-[14px] disabled:opacity-50"
             >
               {i}

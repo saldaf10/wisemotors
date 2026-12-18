@@ -39,6 +39,7 @@ export interface VehicleFeatures {
   potholes_score: number; // altura al piso
   traccion_norm: number; // 4x4 con bajo > 4x4 > AWD > 4x2
   combustible_campo_norm: number; // finca: gasolina o diésel > híbrido > eléctrico
+  carroceria_campo_norm: number; // finca: pickup > SUV > van/camión > el resto
 
   // Valor
   quality_price_ratio_norm: number; // −precio
@@ -203,6 +204,8 @@ export function computeVehicleFeatures(vehicle: any, contexto: ContextoMercado):
     // En finca y vereda: gasolina o diésel primero (se tanquea en cualquier pueblo),
     // el híbrido después y el eléctrico de último.
     combustible_campo_norm: /el[eé]ctric/i.test(vehicle.fuelType ?? '') ? 0 : /h[ií]brid/i.test(vehicle.fuelType ?? '') ? 1 : 2,
+    // El carro de finca en Colombia es, ante todo, una pickup; después una SUV grande.
+    carroceria_campo_norm: /pickup/i.test(vehicle.type ?? '') ? 3 : /suv|todoterreno/i.test(`${vehicle.type} ${vehicle.vehicleType ?? ''}`) ? 2 : /van|cami[oó]n/i.test(vehicle.type ?? '') ? 1 : 0,
     quality_price_ratio_norm: vehicle.price > 0 ? -vehicle.price : NO_SE,
     prestige_norm: marca?.prestige ?? NO_SE,
   };

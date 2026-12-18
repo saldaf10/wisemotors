@@ -515,7 +515,18 @@ cobertura, migración, seeds, motor de cohortes.
   (`?q=…&a=…&a=…`, máx. 6 de 200 letras) y `categorizeQuery(inicial, ajustes)` lee la conversación
   entera (lo último manda). La IA devuelve `entendido` (una frase, siempre, también sin ajustes) y se muestra en la respuesta. Cada paso se
   guarda como búsqueda aparte (clave `q · a1 · a2`), así quitar un mensaje no gasta tokens.
-- **Finca, vereda, trocha, campo, destapado:** terreno malo. El perfil `finca` pesa altura, 4x4
-  (`traccion_norm`) y combustible (`combustible_campo_norm`: gasolina o diésel > híbrido > eléctrico);
-  los eléctricos van al final salvo que pida eléctrico, y la IA lo dice con honestidad.
+- **Finca, vereda, trocha, campo, destapado (y "finquero", "campero", ganadería, hacienda, parcela):**
+  terreno malo. El perfil `finca` pesa carrocería (`carroceria_campo_norm`: pickup > SUV > van > resto),
+  altura, 4x4 (`traccion_norm`) y combustible (`combustible_campo_norm`: gasolina o diésel > híbrido >
+  eléctrico); los eléctricos van al final salvo que pida eléctrico, y la IA lo dice con honestidad.
+- **Contexto completo, nunca literal (18-dic-2026):** el USO (finca…) manda sobre las palabras sueltas.
+  En `detectQueryProfile`, si hay un perfil de uso (`PERFILES_DE_USO`), los demás pesan la mitad; los
+  prompts de clasificar y ordenar dicen lo mismo ("con fuerza finquero" = carro de finca, y fuerza =
+  torque, perfil `fuerza`). Test en `verify-scoring.ts` (sección 5).
+- **Preguntas de un toque = mensajes (18-dic-2026):** en el Afinador se marcan VARIAS opciones y se
+  envían como un mensaje de la conversación con etiqueta fija ("Tipo de carro: SUV o Pickup",
+  `ETIQUETA` en Afinador.tsx). La IA lo lee (regla 6 de categorization) y `respuestasDeMensajes` lo
+  vuelve a leer en la página para filtrar exacto; quitar el mensaje con la × quita el filtro. "Me da
+  igual" no se envía (estado local). Cada envío es una búsqueda nueva con IA (gasta tokens, queda
+  guardada). Los botones rápidos de abajo tampoco se envían solos: se marcan y quedan en la caja.
 

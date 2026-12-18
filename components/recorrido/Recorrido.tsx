@@ -101,9 +101,9 @@ const SIN_RESULTADOS: Alterno = {
 const SIN_COINCIDENCIAS: Alterno = {
   si: () => hay('[data-recorrido="sin-coincidencias"]'),
   titulo: 'No quedó ningún carro',
-  texto: 'Con esas respuestas no queda ninguno. Quita una de arriba (la ×) y seguimos.',
+  texto: 'Con esos mensajes no queda ninguno. Quita uno (la ×) y seguimos.',
   objetivo: ['[data-recorrido="afinador"]'],
-  requiere: 'Quita una respuesta para seguir.',
+  requiere: 'Quita un mensaje para seguir.',
 };
 
 const PASOS: Paso[] = [
@@ -125,7 +125,7 @@ const PASOS: Paso[] = [
   },
   {
     titulo: 'Afina los resultados',
-    texto: 'Responde la pregunta (por ejemplo, cuánto quieres gastar) y seguimos solos.',
+    texto: 'Responde la pregunta (por ejemplo, cuánto quieres gastar): marca una o varias opciones y toca «Enviar».',
     donde: conBusqueda,
     pista: 'Vuelve a tus resultados de búsqueda.',
     objetivo: ['[data-recorrido="afinador"]'],

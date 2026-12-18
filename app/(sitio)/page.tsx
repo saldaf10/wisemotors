@@ -1,20 +1,21 @@
 'use client';
 
 import { Suspense, useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { HeroShowroom } from '@/components/home/HeroShowroom';
 import { BandaComparar, ComoFunciona, Destacados } from '@/components/home/Secciones';
 import type { VehiculoTarjeta } from '@/components/car/TarjetaCarro';
 import { AIResultsLoader } from '@/components/vehicles/AIResultsLoader';
 import { carrosDeResultados, ResultadosIA } from '@/components/home/ResultadosIA';
-import { Afinador, aplicar, type Respuestas } from '@/components/home/Afinador';
+import { Afinador, aplicar, respuestasDeMensajes, type Respuestas } from '@/components/home/Afinador';
 import { getAuthToken } from '@/lib/admin-fetch';
 import { sesionAnonima } from '@/lib/sesion-anonima';
-import { guardarBusqueda, leerBusquedaGuardada, MAX_AJUSTES } from '@/lib/busqueda-guardada';
+import { guardarBusqueda, leerBusquedaGuardada, MAX_AJUSTES, MAX_LETRAS_AJUSTE, urlBusqueda } from '@/lib/busqueda-guardada';
 import { claveConversacion, PanelConversacion } from '@/components/home/Conversacion';
 
 function Inicio() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const query = searchParams.get('q') || '';
   // Mensajes con los que ajustó la búsqueda, en orden (?a=…&a=…): ver Conversacion.tsx.
   const ajustesUrl = searchParams.getAll('a').map(a => a.trim()).filter(Boolean).slice(-MAX_AJUSTES);
@@ -23,7 +24,7 @@ function Inicio() {
   const [total, setTotal] = useState(0);
   const [cargandoIA, setCargandoIA] = useState(false);
   const [resultados, setResultados] = useState<any[] | null>(null);
-  // Respuestas a las preguntas de un toque: se contestan en la conversación y filtran los resultados.
+  // "Me da igual" a las preguntas de un toque (lo que sí escoge viaja como mensaje: ver abajo).
   const [respuestas, setRespuestas] = useState<Respuestas>({});
 
   useEffect(() => {
@@ -79,7 +80,18 @@ function Inicio() {
   const hayResultados =
     resultados && (Array.isArray(resultados) ? resultados.length > 0 : (resultados as any).total_matches > 0);
   const todos = useMemo(() => carrosDeResultados(resultados, vehiculos), [resultados, vehiculos]);
-  const visibles = aplicar(todos, respuestas);
+  // Lo que escogió con los botones viaja como mensaje ("Tipo de carro: SUV o Pickup"): la IA lo
+  // lee, y aquí se vuelve a leer para filtrar exacto. Quitar el mensaje quita el filtro.
+  const respondidas = useMemo<Respuestas>(
+    () => ({ ...respuestasDeMensajes(JSON.parse(claveAjustes), todos), ...respuestas }),
+    [claveAjustes, todos, respuestas]
+  );
+  const visibles = aplicar(todos, respondidas);
+  const enviarMensaje = (mensaje: string) => {
+    const ajustes: string[] = JSON.parse(claveAjustes);
+    if (ajustes.length >= MAX_AJUSTES) return;
+    router.push(urlBusqueda(query, [...ajustes, mensaje.slice(0, MAX_LETRAS_AJUSTE)]));
+  };
 
   return (
     <>
@@ -97,12 +109,12 @@ function Inicio() {
               afinador={
                 hayResultados ? (
                   <Afinador
-                    enConversacion
                     todos={todos}
                     visibles={visibles}
                     orden={(resultados as any)?.preguntas ?? []}
-                    respuestas={respuestas}
-                    onCambio={setRespuestas}
+                    respuestas={respondidas}
+                    onCambio={r => setRespuestas(Object.fromEntries(Object.entries(r).filter(([, v]) => v === null)))}
+                    onEnviar={ajustesUrl.length < MAX_AJUSTES ? enviarMensaje : undefined}
                   />
                 ) : null
               }
@@ -120,7 +132,7 @@ function Inicio() {
                   consulta={query}
                   ajustes={ajustesUrl}
                   catalogo={vehiculos}
-                  respuestas={respuestas}
+                  respuestas={respondidas}
                 />
               )}
             </div>

@@ -40,8 +40,21 @@ const PROFILES: Record<string, { labelEs: string; weights: ProfileWeights }> = {
   },
   finca: {
     labelEs: 'para finca y destapado',
-    // Terreno malo: alto, 4x4 y de gasolina o diésel (dic-2026).
-    weights: { offroad_score: 1.0, ground_clearance_norm: 0.8, traccion_norm: 0.8, combustible_campo_norm: 0.8 },
+    // Terreno malo: alto, 4x4 y de gasolina o diésel (dic-2026). Y el carro de finca en
+    // Colombia es sobre todo una pickup, después una SUV grande (18-dic-2026).
+    weights: {
+      offroad_score: 1.0,
+      carroceria_campo_norm: 1.0,
+      ground_clearance_norm: 0.8,
+      traccion_norm: 0.8,
+      combustible_campo_norm: 0.8,
+      space_norm: 0.3,
+    },
+  },
+  fuerza: {
+    labelEs: 'con fuerza',
+    // "Fuerza" es empuje (torque por tonelada) para cargar y subir, no velocidad.
+    weights: { hill_climb_score: 1.0, power_to_weight_norm: 0.5 },
   },
   economia: {
     labelEs: 'económico de mantener',
@@ -98,7 +111,9 @@ const DEFAULT_WEIGHTS: ProfileWeights = {
 const KEYWORDS: Record<string, RegExp> = {
   palmas: /\b(palmas|subid[ao]|pendiente|loma|monta[ñn]a|empinad|subir)/,
   huecos: /\b(hueco|calles? mal|v[ií]as? mal|destapad|resistente)/,
-  finca: /\b(finca|trocha|4x4|todo\s?terreno|campo|vereda|barro|rural|potrero|lodo|destapad)/,
+  // "finquero", "campero", "ganadería", "hacienda", "parcela": también es finca.
+  finca: /\b(finc|finqu|trocha|4x4|todo\s?terreno|campo|camper|campesin|vereda|barro|rural|potrero|lodo|destapad|ganad|hacienda|parcela|cultiv|cafetal|agricol|agro)/,
+  fuerza: /\b(fuerz|fuerte|torque|jal[ae]|cargar|remolc)/,
   // "que no gaste mucho", "gastar poco", "cuidar el bolsillo": así lo dice la gente.
   economia: /\b(econ[oó]mic|barat|ahorr|consum|rendidor|gast[aeo]|eficien|presupuest|bolsillo|plata)/,
   familia: /\b(famili|ni[ñn]o|hij[oa]|beb[eé]|espaci|ba[uú]l|puestos|asientos|mascota|perr[oa]|gat[oa])/,
@@ -108,6 +123,9 @@ const KEYWORDS: Record<string, RegExp> = {
   seguridad: /\b(segur[oa]|seguridad|airbag|freno|protecci[oó]n)/,
   viajes: /\b(viaj|carretera|autopista|ruta|paseo)/,
 };
+
+/** Perfiles que describen para qué es el carro (el contexto completo), no una cualidad suelta. */
+const PERFILES_DE_USO = ['finca'];
 
 export interface QueryProfile {
   /** Pesos combinados de todos los perfiles activados. */
@@ -135,11 +153,16 @@ export function detectQueryProfile(query: string): QueryProfile {
 
   // Combinar: si varios perfiles piden la misma feature, gana el peso mayor
   // (sumar inflaría features compartidas como reliability).
+  // El USO manda sobre las palabras sueltas (18-dic-2026): en "un carro con fuerza finquero"
+  // lo que define el carro es la finca; la fuerza se entiende dentro de ese uso. Si hay un
+  // perfil de uso, los demás pesan la mitad.
+  const usoActivo = active.some(a => PERFILES_DE_USO.includes(a));
   const weights: ProfileWeights = {};
   for (const name of active) {
     const p = PROFILES[name].weights;
+    const factor = usoActivo && !PERFILES_DE_USO.includes(name) ? 0.5 : 1;
     for (const key of Object.keys(p) as FeatureKey[]) {
-      weights[key] = Math.max(weights[key] ?? 0, p[key]!);
+      weights[key] = Math.max(weights[key] ?? 0, p[key]! * factor);
     }
   }
 

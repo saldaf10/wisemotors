@@ -131,5 +131,35 @@ console.log('\n4. El perfil manda sobre el orden');
 }
 
 // ---------------------------------------------------------------------------
+console.log('\n5. Contexto completo: "con fuerza finquero" es un carro de finca');
+// ---------------------------------------------------------------------------
+{
+  const p = detectQueryProfile('un carro con fuerza finquero');
+  check('"finquero" activa finca', p.activeProfiles.includes('finca'));
+  check('"fuerza" activa fuerza', p.activeProfiles.includes('fuerza'));
+  check('la finca pesa más que la fuerza', (p.weights.carroceria_campo_norm ?? 0) > (p.weights.hill_climb_score ?? 0),
+    JSON.stringify(p.weights));
+
+  // Un sedán muy potente frente a una pickup 4x4 de gasolina con algo menos de torque.
+  const cands = [
+    candidate('sedan-potente', 120_000_000, {
+      hill_climb_score: 0.95, power_to_weight_norm: 0.95, offroad_score: 0.2, ground_clearance_norm: 0.2,
+      traccion_norm: 0, combustible_campo_norm: 2, carroceria_campo_norm: 0, space_norm: 0.4,
+    }),
+    candidate('pickup-4x4', 160_000_000, {
+      hill_climb_score: 0.7, power_to_weight_norm: 0.5, offroad_score: 0.9, ground_clearance_norm: 0.9,
+      traccion_norm: 2.5, combustible_campo_norm: 2, carroceria_campo_norm: 3, space_norm: 0.6,
+    }),
+    candidate('suv-electrica', 150_000_000, {
+      hill_climb_score: 0.9, power_to_weight_norm: 0.9, offroad_score: 0.5, ground_clearance_norm: 0.6,
+      traccion_norm: 1.5, combustible_campo_norm: 0, carroceria_campo_norm: 2, space_norm: 0.7,
+    }),
+  ];
+  const orden = scoreAndRank(cands, 'un carro con fuerza finquero').map(c => c.id);
+  check('la pickup 4x4 gana', orden[0] === 'pickup-4x4', orden.join(','));
+  check('el sedán potente queda de último', orden[2] === 'sedan-potente', orden.join(','));
+}
+
+// ---------------------------------------------------------------------------
 console.log(failures === 0 ? '\nTodo verificado ✓\n' : `\n${failures} verificaciones fallaron ✗\n`);
 process.exit(failures === 0 ? 0 : 1);
