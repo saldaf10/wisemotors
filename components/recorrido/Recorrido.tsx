@@ -15,7 +15,7 @@
 // si lo señalado está fuera de la pantalla, la lleva hasta allá una sola vez.
 // Además de la URL, un paso avanza con una acción (`accion`: el afinador avisa
 // con avisarRecorrido) o al llegar a una parte de la página (`alVer`). Al
-// terminarlo (no al saltarlo) sale la encuesta (Encuesta.tsx).
+// terminarlo o saltarlo sale la encuesta obligatoria (Encuesta.tsx).
 //
 // Sentido común (nov-2026): un paso que necesita una acción (buscar, entrar a
 // un carro, ir a otra página, dar 2 me gusta) NO tiene "Siguiente": dice qué
@@ -291,7 +291,6 @@ export function recorridoAlIngresar(user: { recorridoSiempre?: boolean } | null 
   try {
     localStorage.removeItem('wm_encuesta');
     localStorage.removeItem('wm_encuesta_hecha_por');
-    localStorage.removeItem('wm_tiempo');
   } catch {}
   iniciarRecorrido(true);
   return true;
@@ -547,6 +546,7 @@ export function Recorrido() {
   const saltar = () => {
     guardarPaso('hecho');
     setPaso(null);
+    pedirEncuesta('saltado'); // obligatoria también al saltarlo (19-dic-2026)
   };
 
   const numero = `Paso ${paso! + 1} de ${PASOS.length}`;

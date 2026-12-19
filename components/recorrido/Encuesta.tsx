@@ -3,10 +3,10 @@
 // ============================================================================
 // Encuesta al terminar el recorrido guiado (nov-2026). OBLIGATORIA desde el 18-dic-2026.
 //
-// Sale cuando la persona toca "Terminar" en el último paso (Recorrido.tsx
-// llama a pedirEncuesta) o a los 2 minutos de uso, aunque siga en el recorrido
-// (mucha gente lo dejaba a medias y así nunca le salía). Solo cuenta el tiempo con
-// la pestaña a la vista, sumando páginas. Cuatro pantallas cortas: búsqueda con IA, la información y su
+// Sale SOLO cuando se acaba el recorrido guiado, lo termine o lo salte (19-dic-2026,
+// decisión del usuario: sin reloj de uso). Regla: la cuenta la debe y en este navegador
+// el recorrido quedó 'hecho' (wm_recorrido). Así también la ve quien lo terminó o saltó
+// antes de este cambio, y nunca a mitad del recorrido. Cuatro pantallas cortas: búsqueda con IA, la información y su
 // orden, comparar y los me gusta, y lo general. Las notas son obligatorias; los
 // comentarios, opcionales (salvo el "¿por qué?" cuando los me gusta fueron
 // difíciles). Se guarda en /api/encuesta, una por cuenta.
@@ -19,24 +19,23 @@ import { useCallback, useEffect, useState } from 'react';
 import { Check, Loader2, X } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 
-const CLAVE = 'wm_encuesta'; // 'pendiente' | 'hecha' | 'saltada' (de cuando se podía cerrar: cuenta como pendiente)
+const CLAVE = 'wm_encuesta'; // 'hecha' (versiones viejas también dejaban 'pendiente' / 'saltada': ya no importan)
 /** Cuenta que la respondió en este navegador (las de prueba la vuelven a tener al iniciar sesión). */
 export const CLAVE_HECHA_POR = 'wm_encuesta_hecha_por';
-const CLAVE_MOTIVO = 'wm_encuesta_motivo'; // 'recorrido' | 'tiempo'
-/** Segundos de uso (con la pestaña a la vista) que lleva la persona en el sitio. */
-export const CLAVE_TIEMPO = 'wm_tiempo';
+const CLAVE_MOTIVO = 'wm_encuesta_motivo'; // 'recorrido' (lo terminó) | 'saltado'
+const CLAVE_RECORRIDO = 'wm_recorrido'; // lo escribe Recorrido.tsx: 'activo' | 'hecho'
 const EVENTO = 'wm-encuesta';
-/** A los 2 minutos de uso, aunque siga en el recorrido (mucha gente lo deja a medias). */
-const A_LOS_S = 120;
-const CADA_S = 5;
 
-/** Pide la encuesta (al terminar el recorrido o por tiempo). Si la cuenta ya la respondió, el componente no la muestra. */
-export function pedirEncuesta(motivo: 'recorrido' | 'tiempo' = 'recorrido') {
+/**
+ * Avisa que el recorrido se acabó (Recorrido.tsx la llama después de dejarlo en 'hecho').
+ * Si la cuenta ya la respondió, el componente no la muestra.
+ */
+export function pedirEncuesta(motivo: 'recorrido' | 'saltado' = 'recorrido') {
   try {
-    if (localStorage.getItem(CLAVE) === 'pendiente') return;
-    localStorage.setItem(CLAVE, 'pendiente');
     localStorage.setItem(CLAVE_MOTIVO, motivo);
-    window.dispatchEvent(new Event(EVENTO));
+    // Un instante después: Recorrido la llama dentro de un setState y abrirla ahí mismo
+    // actualizaba la encuesta en medio de otro render (aviso de React).
+    setTimeout(() => window.dispatchEvent(new Event(EVENTO)), 0);
   } catch {}
 }
 
@@ -158,7 +157,7 @@ export function Encuesta() {
   const [error, setError] = useState('');
   const [gracias, setGracias] = useState(false);
 
-  const [motivo, setMotivo] = useState<'recorrido' | 'tiempo'>('recorrido');
+  const [motivo, setMotivo] = useState<'recorrido' | 'otro'>('recorrido');
   const [sinSesion, setSinSesion] = useState(false);
   const { user } = useAuth();
   const userId = user?.id ?? null;
@@ -188,9 +187,8 @@ export function Encuesta() {
   const revisar = useCallback(() => {
     if (!debe) return;
     try {
-      const estado = localStorage.getItem(CLAVE);
-      if (estado === 'pendiente' || estado === 'saltada') {
-        setMotivo(localStorage.getItem(CLAVE_MOTIVO) === 'tiempo' ? 'tiempo' : 'recorrido');
+      if (localStorage.getItem(CLAVE_RECORRIDO) === 'hecho') {
+        setMotivo(localStorage.getItem(CLAVE_MOTIVO) === 'recorrido' ? 'recorrido' : 'otro');
         setAbierta(true);
       }
     } catch {}
@@ -201,26 +199,6 @@ export function Encuesta() {
     window.addEventListener(EVENTO, revisar);
     return () => window.removeEventListener(EVENTO, revisar);
   }, [revisar]);
-
-  // Reloj de uso: solo si esta cuenta la debe y con la pestaña a la vista.
-  useEffect(() => {
-    if (!debe) return;
-    const mirar = () => {
-      try {
-        if (Number(localStorage.getItem(CLAVE_TIEMPO) ?? '0') >= A_LOS_S) pedirEncuesta('tiempo');
-      } catch {}
-    };
-    mirar(); // quien ya lleva el tiempo (de otra visita) la ve al entrar
-    const t = setInterval(() => {
-      if (document.hidden) return;
-      try {
-        const s = Number(localStorage.getItem(CLAVE_TIEMPO) ?? '0') + CADA_S;
-        localStorage.setItem(CLAVE_TIEMPO, String(s));
-      } catch {}
-      mirar();
-    }, CADA_S * 1000);
-    return () => clearInterval(t);
-  }, [debe]);
 
   if (!abierta) return null;
 
@@ -364,9 +342,9 @@ export function Encuesta() {
               </div>
               {paso === 0 && (
                 <p className="mt-2 text-[14px] text-tinta-2">
-                  {motivo === 'tiempo'
-                    ? 'Llevas un rato en WiseMotors. Antes de seguir, cuéntanos qué te ha parecido: son 2 minutos.'
-                    : 'Terminaste el recorrido. Antes de seguir, cuéntanos qué te pareció: son 2 minutos.'}
+                  {motivo === 'recorrido'
+                    ? 'Terminaste el recorrido. Antes de seguir, cuéntanos qué te pareció: son 2 minutos.'
+                    : 'Antes de seguir, cuéntanos qué te ha parecido WiseMotors: son 2 minutos.'}
                 </p>
               )}
               <p className="mt-2 text-[22px] font-semibold leading-tight tracking-[-0.03em]">{actual.titulo}</p>
