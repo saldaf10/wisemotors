@@ -17,21 +17,22 @@ const texto = z
   .optional()
   .transform(t => (t ? t : null));
 
+// null = "Aún no lo he usado" (solo en búsqueda, información, comparación y me gusta).
 const Esquema = z
   .object({
-    busquedaIA: nota10,
+    busquedaIA: nota10.nullable(),
     busquedaComentario: texto,
-    informacion: escala5,
+    informacion: escala5.nullable(),
     organizacion: escala5,
     organizacionComentario: texto,
-    comparacion: escala5,
-    likesFacilidad: escala5,
+    comparacion: escala5.nullable(),
+    likesFacilidad: escala5.nullable(),
     likesPorQue: texto,
     rendimiento: nota10,
     diseno: nota10,
     comentarios: texto,
   })
-  .refine(d => d.likesFacilidad > 2 || !!d.likesPorQue, {
+  .refine(d => d.likesFacilidad === null || d.likesFacilidad > 2 || !!d.likesPorQue, {
     message: 'Cuéntanos por qué los me gusta fueron difíciles de entender.',
     path: ['likesPorQue'],
   });
@@ -60,7 +61,8 @@ export async function POST(request: NextRequest) {
   if (!r.success) {
     return NextResponse.json({ error: r.error.issues[0]?.message ?? 'Respuestas incompletas' }, { status: 400 });
   }
-  const datos = { ...r.data, likesPorQue: r.data.likesFacilidad > 2 ? null : r.data.likesPorQue };
+  const dificil = r.data.likesFacilidad !== null && r.data.likesFacilidad <= 2;
+  const datos = { ...r.data, likesPorQue: dificil ? r.data.likesPorQue : null };
   await prisma.encuestaRecorrido.upsert({
     where: { userId: auth.userId },
     create: { userId: auth.userId, ...datos },

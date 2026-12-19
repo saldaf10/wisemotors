@@ -10,9 +10,16 @@ export const dynamic = 'force-dynamic';
 const CALIDAD = ['', 'Muy mala', 'Mala', 'Normal', 'Buena', 'Excelente'];
 const FACILIDAD = ['', 'Muy difícil', 'Difícil', 'Normal', 'Fácil', 'Muy fácil'];
 
+const NO_USADO = 'Aún no lo ha usado';
 const promedio = (xs: number[]) => (xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10 : null);
 /** Cuántas respuestas hubo de cada valor (1..max). */
 const reparto = (xs: number[], max: number) => Array.from({ length: max }, (_, i) => xs.filter(x => x === i + 1).length);
+/** Resumen de una pregunta: null = "Aún no lo he usado" (no entra al promedio; se cuenta aparte). */
+const resumir = (vs: (number | null)[], max: number) => {
+  const xs = vs.filter((v): v is number => v !== null);
+  return { promedio: promedio(xs), reparto: reparto(xs, max), sinUsar: vs.length - xs.length };
+};
+const etiqueta = (escala: string[], v: number | null) => (v === null ? NO_USADO : escala[v]);
 
 function celda(v: unknown) {
   const t = v === null || v === undefined ? '' : String(v);
@@ -42,8 +49,8 @@ export async function GET(request: NextRequest) {
     ];
     const lineas = lista.map(f =>
       [
-        f.updatedAt.toISOString().slice(0, 10), f.nombre, f.email, f.busquedaIA, f.busquedaComentario, CALIDAD[f.informacion],
-        CALIDAD[f.organizacion], f.organizacionComentario, CALIDAD[f.comparacion], FACILIDAD[f.likesFacilidad], f.likesPorQue,
+        f.updatedAt.toISOString().slice(0, 10), f.nombre, f.email, f.busquedaIA ?? NO_USADO, f.busquedaComentario, etiqueta(CALIDAD, f.informacion),
+        CALIDAD[f.organizacion], f.organizacionComentario, etiqueta(CALIDAD, f.comparacion), etiqueta(FACILIDAD, f.likesFacilidad), f.likesPorQue,
         f.rendimiento, f.diseno, f.comentarios,
       ].map(celda).join(',')
     );
@@ -52,17 +59,17 @@ export async function GET(request: NextRequest) {
     });
   }
 
-  const col = <K extends keyof (typeof filas)[number]>(k: K) => filas.map(f => f[k] as unknown as number);
+  const col = <K extends keyof (typeof filas)[number]>(k: K) => filas.map(f => f[k] as unknown as number | null);
   return NextResponse.json({
     total: filas.length,
     resumen: {
-      busquedaIA: { promedio: promedio(col('busquedaIA')), reparto: reparto(col('busquedaIA'), 10) },
-      rendimiento: { promedio: promedio(col('rendimiento')), reparto: reparto(col('rendimiento'), 10) },
-      diseno: { promedio: promedio(col('diseno')), reparto: reparto(col('diseno'), 10) },
-      informacion: { promedio: promedio(col('informacion')), reparto: reparto(col('informacion'), 5) },
-      organizacion: { promedio: promedio(col('organizacion')), reparto: reparto(col('organizacion'), 5) },
-      comparacion: { promedio: promedio(col('comparacion')), reparto: reparto(col('comparacion'), 5) },
-      likesFacilidad: { promedio: promedio(col('likesFacilidad')), reparto: reparto(col('likesFacilidad'), 5) },
+      busquedaIA: resumir(col('busquedaIA'), 10),
+      rendimiento: resumir(col('rendimiento'), 10),
+      diseno: resumir(col('diseno'), 10),
+      informacion: resumir(col('informacion'), 5),
+      organizacion: resumir(col('organizacion'), 5),
+      comparacion: resumir(col('comparacion'), 5),
+      likesFacilidad: resumir(col('likesFacilidad'), 5),
     },
     lista: lista.slice(0, 200),
   });

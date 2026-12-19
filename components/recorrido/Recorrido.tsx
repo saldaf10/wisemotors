@@ -15,7 +15,7 @@
 // si lo señalado está fuera de la pantalla, la lleva hasta allá una sola vez.
 // Además de la URL, un paso avanza con una acción (`accion`: el afinador avisa
 // con avisarRecorrido) o al llegar a una parte de la página (`alVer`). Al
-// terminarlo o saltarlo sale la encuesta obligatoria (Encuesta.tsx).
+// terminarlo, o saltarlo después del paso 6, sale la encuesta obligatoria (Encuesta.tsx).
 //
 // Sentido común (nov-2026): un paso que necesita una acción (buscar, entrar a
 // un carro, ir a otra página, dar 2 me gusta) NO tiene "Siguiente": dice qué
@@ -33,6 +33,8 @@ import { pedirEncuesta } from './Encuesta';
 
 const CLAVE_ESTADO = 'wm_recorrido'; // 'activo' | 'hecho'
 const CLAVE_PASO = 'wm_recorrido_paso';
+/** Índice desde el que saltar el recorrido pide la encuesta: 6 = "Paso 7 de 12" (ya pasó 6 pasos). */
+const ENCUESTA_SI_SALTA_DESDE = 6;
 
 type Lugar = { path: string; params: URLSearchParams };
 /** Lo que el recorrido mira de la página para decidir (se revisa cada medio segundo). */
@@ -291,6 +293,7 @@ export function recorridoAlIngresar(user: { recorridoSiempre?: boolean } | null 
   try {
     localStorage.removeItem('wm_encuesta');
     localStorage.removeItem('wm_encuesta_hecha_por');
+    localStorage.removeItem('wm_encuesta_motivo');
   } catch {}
   iniciarRecorrido(true);
   return true;
@@ -544,9 +547,11 @@ export function Recorrido() {
 
   const avanzar = () => avanzarDesde(paso!);
   const saltar = () => {
+    const ibaEn = paso;
     guardarPaso('hecho');
     setPaso(null);
-    pedirEncuesta('saltado'); // obligatoria también al saltarlo (19-dic-2026)
+    // Saltarlo pide la encuesta solo si ya pasó el paso 6 (19-dic-2026, decisión del usuario).
+    if (ibaEn !== null && ibaEn >= ENCUESTA_SI_SALTA_DESDE) pedirEncuesta('saltado-tarde');
   };
 
   const numero = `Paso ${paso! + 1} de ${PASOS.length}`;

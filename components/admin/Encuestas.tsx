@@ -12,19 +12,21 @@ import { adminFetch, mensajeDeErrorDeAuth } from '@/lib/admin-fetch';
 interface Pregunta {
   promedio: number | null;
   reparto: number[];
+  /** Respondieron "Aún no lo he usado" (no entra al promedio). */
+  sinUsar?: number;
 }
 interface Fila {
   id: string;
   updatedAt: string;
   nombre: string | null;
   email: string | null;
-  busquedaIA: number;
+  busquedaIA: number | null;
   busquedaComentario: string | null;
-  informacion: number;
+  informacion: number | null;
   organizacion: number;
   organizacionComentario: string | null;
-  comparacion: number;
-  likesFacilidad: number;
+  comparacion: number | null;
+  likesFacilidad: number | null;
   likesPorQue: string | null;
   rendimiento: number;
   diseno: number;
@@ -38,6 +40,8 @@ interface Datos {
 
 const CALIDAD = ['Muy mala', 'Mala', 'Normal', 'Buena', 'Excelente'];
 const FACILIDAD = ['Muy difícil', 'Difícil', 'Normal', 'Fácil', 'Muy fácil'];
+const NO_USADO = 'Aún no lo ha usado';
+const de = (escala: string[], v: number | null) => (v === null ? NO_USADO : escala[v - 1]);
 
 const PREGUNTAS: { clave: string; texto: string; max: 5 | 10; etiquetas?: string[] }[] = [
   { clave: 'busquedaIA', texto: 'Búsqueda con IA', max: 10 },
@@ -69,6 +73,11 @@ function Resumen({ p, max, etiquetas, texto }: { p: Pregunta; max: number; etiqu
         ))}
       </div>
       {etiquetas && <p className="mt-2 text-[10.5px] leading-snug text-tinta-2/80">{etiquetas.join(' · ')}</p>}
+      {!!p.sinUsar && (
+        <p className="mt-2 text-[12px] text-tinta-2">
+          {p.sinUsar === 1 ? '1 persona aún no lo ha usado' : `${p.sinUsar} personas aún no lo han usado`} (no cuentan en el promedio)
+        </p>
+      )}
     </div>
   );
 }
@@ -129,7 +138,7 @@ export function Encuestas() {
         <div>
           <h2 className="text-[20px] font-semibold tracking-[-0.03em]">Encuesta del recorrido</h2>
           <p className="text-[13px] text-tinta-2">
-            {datos.total === 1 ? '1 respuesta' : `${datos.total} respuestas`}. Sale al terminar el recorrido guiado; una por cuenta.
+            {datos.total === 1 ? '1 respuesta' : `${datos.total} respuestas`}. Obligatoria al terminar el recorrido guiado (o al saltarlo después del paso 6); una por cuenta.
           </p>
         </div>
         <button type="button" onClick={descargar} disabled={bajando || !datos.total} className="pastilla h-11 px-5 disabled:opacity-50">
@@ -158,9 +167,9 @@ export function Encuestas() {
                   <p className="text-[12px] text-tinta-2">{new Date(f.updatedAt).toLocaleDateString('es-CO')}</p>
                 </div>
                 <p className="mt-2 text-[13px] text-tinta-2">
-                  IA <b className="text-tinta">{f.busquedaIA}/10</b> · Info <b className="text-tinta">{CALIDAD[f.informacion - 1]}</b> · Orden{' '}
-                  <b className="text-tinta">{CALIDAD[f.organizacion - 1]}</b> · Comparar <b className="text-tinta">{CALIDAD[f.comparacion - 1]}</b> · Me gusta{' '}
-                  <b className="text-tinta">{FACILIDAD[f.likesFacilidad - 1]}</b> · Rendimiento <b className="text-tinta">{f.rendimiento}/10</b> · Diseño{' '}
+                  IA <b className="text-tinta">{f.busquedaIA === null ? NO_USADO : `${f.busquedaIA}/10`}</b> · Info <b className="text-tinta">{de(CALIDAD, f.informacion)}</b> · Orden{' '}
+                  <b className="text-tinta">{CALIDAD[f.organizacion - 1]}</b> · Comparar <b className="text-tinta">{de(CALIDAD, f.comparacion)}</b> · Me gusta{' '}
+                  <b className="text-tinta">{de(FACILIDAD, f.likesFacilidad)}</b> · Rendimiento <b className="text-tinta">{f.rendimiento}/10</b> · Diseño{' '}
                   <b className="text-tinta">{f.diseno}/10</b>
                 </p>
                 {comentarios(f).length > 0 && (

@@ -309,13 +309,13 @@ model ParametroIndice {
 model EncuestaRecorrido {
   id                     String   @id @default(cuid())
   userId                 String   @unique
-  busquedaIA             Int // 1-10
+  busquedaIA             Int? // 1-10; null = "Aún no lo he usado" (19-dic-2026)
   busquedaComentario     String?
-  informacion            Int // 1-5
+  informacion            Int? // 1-5; null = aún no lo ha usado
   organizacion           Int // 1-5 (orden y cómo se ve)
   organizacionComentario String?
-  comparacion            Int // 1-5
-  likesFacilidad         Int // 1 muy difícil … 5 muy fácil
+  comparacion            Int? // 1-5; null = aún no lo ha usado
+  likesFacilidad         Int? // 1 muy difícil … 5 muy fácil; null = aún no lo ha usado
   likesPorQue            String? // obligatorio si fue difícil
   rendimiento            Int // 1-10
   diseno                 Int // 1-10 (diseño y funcionamiento)

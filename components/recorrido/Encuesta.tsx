@@ -3,10 +3,12 @@
 // ============================================================================
 // Encuesta al terminar el recorrido guiado (nov-2026). OBLIGATORIA desde el 18-dic-2026.
 //
-// Sale SOLO cuando se acaba el recorrido guiado, lo termine o lo salte (19-dic-2026,
-// decisión del usuario: sin reloj de uso). Regla: la cuenta la debe y en este navegador
-// el recorrido quedó 'hecho' (wm_recorrido). Así también la ve quien lo terminó o saltó
-// antes de este cambio, y nunca a mitad del recorrido. Cuatro pantallas cortas: búsqueda con IA, la información y su
+// Sale SOLO al acabar el recorrido guiado (19-dic-2026, decisión del usuario: sin reloj de
+// uso): al terminarlo, o al saltarlo después del paso 6 (Recorrido.tsx decide y llama a
+// pedirEncuesta). Saltarlo antes NO la pide. Regla: la cuenta la debe, en este navegador el
+// recorrido quedó 'hecho' y el motivo guardado es 'recorrido' o 'saltado-tarde'. Nunca a
+// mitad del recorrido. Búsqueda, información, comparación y me gusta aceptan "Aún no lo he
+// usado" (se guarda null y no entra a los promedios). Cuatro pantallas cortas: búsqueda con IA, la información y su
 // orden, comparar y los me gusta, y lo general. Las notas son obligatorias; los
 // comentarios, opcionales (salvo el "¿por qué?" cuando los me gusta fueron
 // difíciles). Se guarda en /api/encuesta, una por cuenta.
@@ -22,7 +24,9 @@ import { useAuth } from '@/contexts/AuthContext';
 const CLAVE = 'wm_encuesta'; // 'hecha' (versiones viejas también dejaban 'pendiente' / 'saltada': ya no importan)
 /** Cuenta que la respondió en este navegador (las de prueba la vuelven a tener al iniciar sesión). */
 export const CLAVE_HECHA_POR = 'wm_encuesta_hecha_por';
-const CLAVE_MOTIVO = 'wm_encuesta_motivo'; // 'recorrido' (lo terminó) | 'saltado'
+/** 'recorrido' (lo terminó) | 'saltado-tarde' (lo saltó después del paso 6). Otros valores viejos no cuentan. */
+const CLAVE_MOTIVO = 'wm_encuesta_motivo';
+type Motivo = 'recorrido' | 'saltado-tarde';
 const CLAVE_RECORRIDO = 'wm_recorrido'; // lo escribe Recorrido.tsx: 'activo' | 'hecho'
 const EVENTO = 'wm-encuesta';
 
@@ -30,7 +34,7 @@ const EVENTO = 'wm-encuesta';
  * Avisa que el recorrido se acabó (Recorrido.tsx la llama después de dejarlo en 'hecho').
  * Si la cuenta ya la respondió, el componente no la muestra.
  */
-export function pedirEncuesta(motivo: 'recorrido' | 'saltado' = 'recorrido') {
+export function pedirEncuesta(motivo: Motivo = 'recorrido') {
   try {
     localStorage.setItem(CLAVE_MOTIVO, motivo);
     // Un instante después: Recorrido la llama dentro de un setState y abrirla ahí mismo
@@ -74,10 +78,30 @@ const VACIAS: Respuestas = {
   comentarios: '',
 };
 
+/** Valor de "Aún no lo he usado" mientras se responde (se envía como null). */
+const NO_USADO = 0;
+const TEXTO_NO_USADO = 'Aún no lo he usado';
+
+function BotonNoUsado({ activo, onClick }: { activo: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={activo}
+      onClick={onClick}
+      className={`mt-2 rounded-full px-3.5 py-2 text-[13px] font-medium transition-colors ${
+        activo ? 'bg-tinta text-white' : 'bg-tinta/[0.05] text-tinta-2 hover:bg-tinta/10'
+      }`}
+    >
+      {TEXTO_NO_USADO}
+    </button>
+  );
+}
+
 const CALIDAD = ['Muy mala', 'Mala', 'Normal', 'Buena', 'Excelente'];
 const FACILIDAD = ['Muy difícil', 'Difícil', 'Normal', 'Fácil', 'Muy fácil'];
 
-function Nota10({ valor, onCambio, etiqueta }: { valor: number | null; onCambio: (n: number) => void; etiqueta: string }) {
+function Nota10({ valor, onCambio, etiqueta, noUsado = false }: { valor: number | null; onCambio: (n: number) => void; etiqueta: string; noUsado?: boolean }) {
   return (
     <div>
       <div className="grid grid-cols-10 gap-1" role="radiogroup" aria-label={etiqueta}>
@@ -100,11 +124,12 @@ function Nota10({ valor, onCambio, etiqueta }: { valor: number | null; onCambio:
         <span>Muy mal</span>
         <span>Excelente</span>
       </div>
+      {noUsado && <BotonNoUsado activo={valor === NO_USADO} onClick={() => onCambio(NO_USADO)} />}
     </div>
   );
 }
 
-function Escala5({ valor, onCambio, opciones, etiqueta }: { valor: number | null; onCambio: (n: number) => void; opciones: string[]; etiqueta: string }) {
+function Escala5({ valor, onCambio, opciones, etiqueta, noUsado = false }: { valor: number | null; onCambio: (n: number) => void; opciones: string[]; etiqueta: string; noUsado?: boolean }) {
   return (
     <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={etiqueta}>
       {opciones.map((o, i) => (
@@ -121,6 +146,11 @@ function Escala5({ valor, onCambio, opciones, etiqueta }: { valor: number | null
           {o}
         </button>
       ))}
+      {noUsado && (
+        <span className="basis-full">
+          <BotonNoUsado activo={valor === NO_USADO} onClick={() => onCambio(NO_USADO)} />
+        </span>
+      )}
     </div>
   );
 }
@@ -157,7 +187,7 @@ export function Encuesta() {
   const [error, setError] = useState('');
   const [gracias, setGracias] = useState(false);
 
-  const [motivo, setMotivo] = useState<'recorrido' | 'otro'>('recorrido');
+  const [motivo, setMotivo] = useState<Motivo>('recorrido');
   const [sinSesion, setSinSesion] = useState(false);
   const { user } = useAuth();
   const userId = user?.id ?? null;
@@ -187,8 +217,9 @@ export function Encuesta() {
   const revisar = useCallback(() => {
     if (!debe) return;
     try {
-      if (localStorage.getItem(CLAVE_RECORRIDO) === 'hecho') {
-        setMotivo(localStorage.getItem(CLAVE_MOTIVO) === 'recorrido' ? 'recorrido' : 'otro');
+      const m = localStorage.getItem(CLAVE_MOTIVO);
+      if (localStorage.getItem(CLAVE_RECORRIDO) === 'hecho' && (m === 'recorrido' || m === 'saltado-tarde')) {
+        setMotivo(m);
         setAbierta(true);
       }
     } catch {}
@@ -203,7 +234,7 @@ export function Encuesta() {
   if (!abierta) return null;
 
   const poner = <K extends keyof Respuestas>(k: K, v: Respuestas[K]) => setR(x => ({ ...x, [k]: v }));
-  const likesDificil = r.likesFacilidad !== null && r.likesFacilidad <= 2;
+  const likesDificil = r.likesFacilidad !== null && r.likesFacilidad !== NO_USADO && r.likesFacilidad <= 2;
 
   const pasos = [
     {
@@ -212,7 +243,7 @@ export function Encuesta() {
       contenido: (
         <>
           <Pregunta titulo="¿Cuánto le das a la búsqueda con IA?" ayuda="De 1 a 10.">
-            <Nota10 valor={r.busquedaIA} onCambio={n => poner('busquedaIA', n)} etiqueta="Nota de la búsqueda con IA" />
+            <Nota10 valor={r.busquedaIA} onCambio={n => poner('busquedaIA', n)} etiqueta="Nota de la búsqueda con IA" noUsado />
           </Pregunta>
           <Pregunta titulo="¿Algo que quieras contarnos de la búsqueda?" ayuda="Opcional.">
             <Comentario valor={r.busquedaComentario} onCambio={t => poner('busquedaComentario', t)} placeholder="Qué te gustó, qué no te encontró…" />
@@ -226,7 +257,7 @@ export function Encuesta() {
       contenido: (
         <>
           <Pregunta titulo="¿Cómo te pareció la información de los carros?">
-            <Escala5 valor={r.informacion} onCambio={n => poner('informacion', n)} opciones={CALIDAD} etiqueta="Información" />
+            <Escala5 valor={r.informacion} onCambio={n => poner('informacion', n)} opciones={CALIDAD} etiqueta="Información" noUsado />
           </Pregunta>
           <Pregunta titulo="¿Cómo te pareció la organización?" ayuda="El orden en que está todo y cómo se ve.">
             <Escala5 valor={r.organizacion} onCambio={n => poner('organizacion', n)} opciones={CALIDAD} etiqueta="Organización" />
@@ -243,10 +274,10 @@ export function Encuesta() {
       contenido: (
         <>
           <Pregunta titulo="¿Cómo te pareció la comparación entre carros?">
-            <Escala5 valor={r.comparacion} onCambio={n => poner('comparacion', n)} opciones={CALIDAD} etiqueta="Comparación" />
+            <Escala5 valor={r.comparacion} onCambio={n => poner('comparacion', n)} opciones={CALIDAD} etiqueta="Comparación" noUsado />
           </Pregunta>
           <Pregunta titulo="¿Qué tan fácil fue entender los me gusta?">
-            <Escala5 valor={r.likesFacilidad} onCambio={n => poner('likesFacilidad', n)} opciones={FACILIDAD} etiqueta="Facilidad de los me gusta" />
+            <Escala5 valor={r.likesFacilidad} onCambio={n => poner('likesFacilidad', n)} opciones={FACILIDAD} etiqueta="Facilidad de los me gusta" noUsado />
           </Pregunta>
           {likesDificil && (
             <Pregunta titulo="¿Por qué fue difícil?">
@@ -288,7 +319,14 @@ export function Encuesta() {
       const res = await fetch('/api/encuesta', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-        body: JSON.stringify(r),
+        // "Aún no lo he usado" viaja como null.
+        body: JSON.stringify({
+          ...r,
+          busquedaIA: r.busquedaIA === NO_USADO ? null : r.busquedaIA,
+          informacion: r.informacion === NO_USADO ? null : r.informacion,
+          comparacion: r.comparacion === NO_USADO ? null : r.comparacion,
+          likesFacilidad: r.likesFacilidad === NO_USADO ? null : r.likesFacilidad,
+        }),
       });
       const d = await res.json().catch(() => null);
       if (res.status === 401) {
@@ -344,7 +382,7 @@ export function Encuesta() {
                 <p className="mt-2 text-[14px] text-tinta-2">
                   {motivo === 'recorrido'
                     ? 'Terminaste el recorrido. Antes de seguir, cuéntanos qué te pareció: son 2 minutos.'
-                    : 'Antes de seguir, cuéntanos qué te ha parecido WiseMotors: son 2 minutos.'}
+                    : 'Antes de seguir, cuéntanos qué te ha parecido WiseMotors: son 2 minutos. Si algo aún no lo has usado, puedes decirlo.'}
                 </p>
               )}
               <p className="mt-2 text-[22px] font-semibold leading-tight tracking-[-0.03em]">{actual.titulo}</p>
